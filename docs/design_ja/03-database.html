@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="doc.css">
 </head><body><div class="wrap">
-<a class="back" href="../index_ja.html">← プロジェクト紹介へ</a>
+<a class="back" href="../index_ja.html#docs">← プロジェクト紹介へ</a>
 <p class="eyebrow">設計書 03 · WaterSim</p>
 <h1>データベース設計書</h1>
 <p class="meta">6テーブルの定義、削除ルール、インデックス、コード値</p>
@@ -18,4 +18,17 @@
 <div class="grid2">
 <div class="box"><b>履歴はスナップショット</b>タンク名と水位設定を開始時の値でコピーしておくので、後から貯水タンクを編集・削除しても履歴はそのまま読める。</div>
 <div class="box"><b>削除ルール</b>貯水タンクを削除 → 履歴は残す(SET NULL)。履歴を削除 → 記録とイベントも一緒に削除(CASCADE)。</div>
-</div></div></body></html>
+</div></div>
+<script>
+/* 소개 페이지에서 넘어왔으면 브라우저의 "뒤로"를 써서 읽던 위치를 그대로 복원한다. 직접 열었으면 링크(#docs)로 이동한다. */
+document.querySelector('.back').addEventListener('click', function (e) {
+  try {
+    var r = document.referrer;
+    if (r && new URL(r).origin === location.origin && !/\/design(_ja)?\//.test(r) && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  } catch (err) { /* 링크 기본 동작을 따른다 */ }
+});
+</script>
+</body></html>

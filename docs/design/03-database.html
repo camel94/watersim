@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="doc.css">
 </head><body><div class="wrap">
-<a class="back" href="../index.html">← 프로젝트 소개로</a>
+<a class="back" href="../index.html#docs">← 프로젝트 소개로</a>
 <p class="eyebrow">설계서 03 · WaterSim</p>
 <h1>데이터베이스 설계서</h1>
 <p class="meta">테이블 6개의 정의, 삭제 규칙, 인덱스, 코드값</p>
@@ -18,4 +18,17 @@
 <div class="grid2">
 <div class="box"><b>이력은 스냅샷</b>탱크 이름과 수위 설정을 시작 때 값으로 복사해, 나중에 물탱크를 고치거나 지워도 이력이 그대로 읽힌다.</div>
 <div class="box"><b>삭제 규칙</b>물탱크 삭제 → 이력은 유지(SET NULL). 이력 삭제 → 기록과 사건이 함께 삭제(CASCADE).</div>
-</div></div></body></html>
+</div></div>
+<script>
+/* 소개 페이지에서 넘어왔으면 브라우저의 "뒤로"를 써서 읽던 위치를 그대로 복원한다. 직접 열었으면 링크(#docs)로 이동한다. */
+document.querySelector('.back').addEventListener('click', function (e) {
+  try {
+    var r = document.referrer;
+    if (r && new URL(r).origin === location.origin && !/\/design(_ja)?\//.test(r) && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  } catch (err) { /* 링크 기본 동작을 따른다 */ }
+});
+</script>
+</body></html>

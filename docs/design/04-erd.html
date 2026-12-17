@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="doc.css">
 </head><body><div class="wrap">
-<a class="back" href="../index.html">← 프로젝트 소개로</a>
+<a class="back" href="../index.html#docs">← 프로젝트 소개로</a>
 <p class="eyebrow">설계서 04 · WaterSim</p>
 <h1>ERD</h1>
 <p class="meta">테이블 사이의 관계와 읽는 법</p>
@@ -18,4 +18,17 @@
 <li><code>outlet_usage_history.outlet_id</code>는 FK를 걸지 않았다. 수도가 삭제돼도 "그때 샤워를 켰다"는 기록을 남기기 위해서다.</li>
 <li><code>simulation</code>은 member와 water_tank 양쪽에 연결된다. 회원이 이력의 주인이고, 물탱크는 "어디서 시작했는지"를 가리킨다.</li>
 </ul>
-</div></body></html>
+</div>
+<script>
+/* 소개 페이지에서 넘어왔으면 브라우저의 "뒤로"를 써서 읽던 위치를 그대로 복원한다. 직접 열었으면 링크(#docs)로 이동한다. */
+document.querySelector('.back').addEventListener('click', function (e) {
+  try {
+    var r = document.referrer;
+    if (r && new URL(r).origin === location.origin && !/\/design(_ja)?\//.test(r) && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  } catch (err) { /* 링크 기본 동작을 따른다 */ }
+});
+</script>
+</body></html>
