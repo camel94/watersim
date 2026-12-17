@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WaterSim プロジェクト紹介</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="貯水タンクの水位制御シミュレーターWaterSimのバックエンド・ポートフォリオ紹介ページです。機能ごとに使用した技術を図で示し、階層構造と処理の流れ、ON/OFF制御とPID制御の比較体験、要件・システム・DB・ERDの設計書へのリンクをまとめています。">
+<meta name="claude:search" content="貯水タンクの水位制御シミュレーターWaterSimのバックエンド・ポートフォリオ紹介ページです。機能ごとに使用した技術を図で示し、階層構造と処理の流れ、ON/OFF制御とPID制御の比較体験、要件・システム・DB・ERDの設計書へのリンクを載せています。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* 레이아웃: 한 줄 흐름의 소개 문서. 영상 칸(16:9)이 섹션 사이사이에 들어간다. 제어실 계기판처럼 차분한 배경에 ON/OFF(주황)와 PID(청록 파랑) 두 색만 강조한다. */
@@ -230,6 +230,59 @@ section { padding-block: 2.25rem; }
 .vgrid .ph strong { font-size: 0.92rem; }
 .hero { padding-block: 2.5rem 1.5rem; }
 @media (max-width: 860px) { .fmap { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- 기술 스택 / 문제와 해결 / GitHub 버튼 ---- */
+.ghbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: 0.92rem; font-weight: 500; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.9rem; }
+.ghbtn:hover { border-color: var(--pid); color: var(--pid); }
+.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; align-items: start; }
+.scol { min-width: 0; display: grid; gap: 0.15rem; padding: 0.85rem 0.95rem 0.6rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); }
+.scol.be { border-top-color: var(--pid); } .scol.fe { border-top-color: var(--onoff); } .scol.db { border-top-color: var(--good); } .scol.tl { border-top-color: var(--muted); }
+.scol h3 { font-size: 0.95rem; color: var(--muted); margin-bottom: 0.35rem; }
+.scol h3 small { font-weight: 400; margin-left: 0.4rem; font-size: 0.78rem; }
+.sitem { padding: 0.45rem 0; border-top: 1px solid var(--line); min-width: 0; }
+.sitem:first-of-type { border-top: 0; }
+.sitem b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 0.86rem; }
+.sitem span { display: block; color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+.sdesign { margin-top: 1rem; padding: 0.8rem 0.95rem; border-radius: 10px; background: var(--soft); }
+.sdesign h3 { font-size: 0.92rem; margin-bottom: 0.5rem; }
+.sdesign .tg i { background: var(--surface); }
+.issues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 1rem; }
+.issue { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; display: grid; gap: 0.45rem; }
+.issue h3 { font-size: 1rem; }
+.issue p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--muted); display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.5rem; }
+.issue p b { display: block; padding-top: 0.12rem; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.04em; color: var(--pid); }
+.issue p.fix { color: var(--ink); }
+.issue p.fix b { color: var(--good); }
+
+/* ---- 기능 시연 블록 / ERD ---- */
+.wblock { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: 1.25rem; }
+.wblock figure.video { margin: 0; min-width: 0; }
+.wblock.rev { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.wblock.rev figure.video { order: 2; }
+.wtext { min-width: 0; display: grid; gap: 0.6rem; }
+.wtext h3 { font-size: 1.35rem; }
+.wlead { margin: 0; color: var(--muted); }
+.wlist { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.93rem; }
+.ylink { font-size: 0.86rem; }
+.others-title { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1rem; color: var(--muted); }
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0.75rem; }
+.feat .fd { margin: 0 0 0.45rem; font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+.others .feat { background: var(--surface); border: 1px solid var(--line); }
+.erd-block { margin-bottom: 1.5rem; }
+.erd-block h3 { font-size: 1rem; color: var(--muted); margin-bottom: 0.6rem; }
+.erd-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; }
+.erd-wrap svg { min-width: 640px; display: block; margin-inline: auto; max-width: 880px; width: 100%; }
+.erd-wrap .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.erd-wrap .hd { fill: var(--code-bg); }
+.erd-wrap .ht { fill: var(--code-ink); font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.erd-wrap .c { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; }
+.erd-wrap .k { fill: var(--pid); font-family: var(--font-mono); font-size: 10px; }
+.erd-wrap .ln { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.erd-wrap .ln.d { stroke-dasharray: 5 4; }
+.erd-wrap .lb { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.erd-wrap .card { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+#arch .sdesign { margin-top: 1.25rem; }
+@media (max-width: 860px) { .wblock, .wblock.rev { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .wblock.rev figure.video { order: 0; } }
 </style>
 </head><body>
 
@@ -241,6 +294,7 @@ section { padding-block: 2.25rem; }
       <p class="eyebrow">Backend Portfolio · Spring Boot</p>
       <h1>WaterSim</h1>
       <p class="lead">貯水タンクの水位を<b>ON/OFF制御</b>と<b>PID制御</b>で同時に動かして比較する、Spring Bootのウェブサービスです。ログイン、権限管理、リアルタイム処理、履歴の保存、管理者機能まで、バックエンド全体を自分で設計しました。</p>
+      <a class="ghbtn" href="https://github.com/camel94/watersim" target="_blank" rel="noopener">GitHubでコードを見る ↗</a>
       <div class="tiles" aria-label="規模">
         <div class="tile"><b>6</b><span>DBテーブル</span></div>
         <div class="tile"><b>7</b><span>REST API</span></div>
@@ -260,37 +314,115 @@ section { padding-block: 2.25rem; }
 </header>
 
 <nav class="snav" aria-label="目次">
-  <ul><li><a href="#features">機能と技術</a></li><li><a href="#arch">構成</a></li><li><a href="#flow">処理の流れ</a></li><li><a href="#control">制御を体験</a></li><li><a href="#docs">設計書</a></li><li><a href="#demo-video">デモ</a></li></ul>
+  <ul><li><a href="#stack">技術スタック</a></li><li><a href="#demo">機能デモ</a></li><li><a href="#arch">構成</a></li><li><a href="#flow">処理の流れ</a></li><li><a href="#control">制御を体験</a></li><li><a href="#issues">課題と解決</a></li><li><a href="#docs">設計書</a></li></ul>
 </nav>
 
-<section id="features">
+<section id="stack">
   <div class="head">
-    <p class="eyebrow">機能と技術</p>
-    <h2>どの機能にどの技術を使ったか</h2>
+    <p class="eyebrow">技術スタック</p>
+    <h2>使用した技術</h2>
   </div>
-  <div class="fmap">
-    <div class="fcol mem">
-      <h3>会員向け機能</h3>
-      <div class="feat"><b>会員登録 · ログイン</b><div class="tg"><i>Spring Security</i><i>BCrypt</i><i>Validation</i></div></div>
-      <div class="feat"><b>貯水タンク · 水栓の管理</b><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>所有者チェック</i></div></div>
-      <div class="feat"><b>シミュレーション実行</b><div class="tg"><i>@Scheduled 1秒</i><i>メモリ上の状態</i><i>Strategyパターン</i></div></div>
-      <div class="feat"><b>リアルタイムグラフ</b><div class="tg"><i>REST API (JSON)</i><i>1秒ポーリング</i><i>Chart.js</i></div></div>
-      <div class="feat"><b>履歴の保存 · 参照</b><div class="tg"><i>一括INSERT</i><i>ページング</i><i>MySQL</i></div></div>
+  <div class="stack">
+    <div class="scol be">
+      <h3>バックエンド<small>Backend</small></h3>
+      <div class="sitem"><b>Java 21</b><span>言語 · 純粋なJavaで作った計算エンジン</span></div>
+      <div class="sitem"><b>Spring Boot 4</b><span>Webサーバー · REST API · 画面コントローラー</span></div>
+      <div class="sitem"><b>Spring Security</b><span>フォームログイン · URL別の権限 · CSRF · BCrypt</span></div>
     </div>
-    <div class="fcol adm">
-      <h3>管理者向け機能</h3>
-      <div class="feat"><b>会員の無効化</b><div class="tg"><i>ADMIN権限</i><i>実行中シミュレーションの停止</i></div></div>
-      <div class="feat"><b>実行状況 · 強制終了</b><div class="tg"><i>メモリ参照</i><i>同時実行制御</i></div></div>
+    <div class="scol fe">
+      <h3>フロントエンド<small>Frontend</small></h3>
+      <div class="sitem"><b>Thymeleaf</b><span>サーバー側で描画する画面</span></div>
+      <div class="sitem"><b>Bootstrap 5</b><span>レスポンシブレイアウト</span></div>
+      <div class="sitem"><b>JavaScript</b><span>fetchでAPI呼び出し · 1秒ポーリング · 画面更新</span></div>
+      <div class="sitem"><b>Chart.js</b><span>リアルタイム · 履歴グラフ</span></div>
     </div>
-    <div class="fcol com">
-      <h3>共通</h3>
-      <div class="feat"><b>韓国語 / 日本語</b><div class="tg"><i>MessageSource</i><i>LocaleResolver</i></div></div>
-      <div class="feat"><b>エラー処理</b><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
-      <div class="feat"><b>サーバー再起動時の後始末</b><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
-      <div class="feat"><b>品質</b><div class="tg"><i>JUnit 5</i><i>130以上のテスト</i></div></div>
+    <div class="scol db">
+      <h3>データベース<small>Database</small></h3>
+      <div class="sitem"><b>MySQL 8</b><span>会員 · 貯水タンク · 水栓 · 履歴の6テーブル</span></div>
+      <div class="sitem"><b>MyBatis (XML)</b><span>SQLをXMLで直接記述 · 動的SQL</span></div>
+    </div>
+    <div class="scol tl">
+      <h3>ツール · 品質<small>Tools</small></h3>
+      <div class="sitem"><b>Gradle</b><span>ビルド · 依存関係の管理</span></div>
+      <div class="sitem"><b>JUnit 5</b><span>130以上のテスト</span></div>
+      <div class="sitem"><b>Lombok</b><span>定型コードの削減</span></div>
+      <div class="sitem"><b>IntelliJ · Git · GitHub</b><span>開発 · バージョン管理 · 紹介ページの公開</span></div>
     </div>
   </div>
-  <p class="note">スタック: Java 21 · Spring Boot 4 · Spring Security · MyBatis · MySQL · Thymeleaf · Bootstrap 5 · Chart.js · Gradle</p>
+  <div class="sdesign">
+    <h3>設計方針</h3>
+    <div class="tg"><i>MVCパターン (Thymeleaf · Controller · DTO)</i><i>階層構造 (Controller → Service → Mapper)</i><i>Strategyパターン</i><i>計算エンジンをSpringから分離</i><i>メモリ上の状態 + 終了時に一括保存</i><i>所有者チェック (他人のデータは404)</i></div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="head">
+    <p class="eyebrow">機能デモ</p>
+    <h2>画面で見る機能と技術</h2>
+  </div>
+  <article class="wblock">
+    <figure class="video">
+      <div class="vbox" data-yt="o_XxeKnV0ao"><video controls playsinline preload="metadata" aria-label="リアルタイムシミュレーション動画"></video>
+          <div class="ph"><div class="tri"></div><strong>リアルタイムシミュレーション動画</strong><code>youtu.be/o_XxeKnV0ao</code></div></div>
+    </figure>
+    <div class="wtext">
+      <p class="eyebrow">会員向け機能</p>
+      <h3>リアルタイムシミュレーション</h3>
+      <p class="wlead">STARTを押すと、ON/OFFとPIDが同じ条件で同時に動きます。水位と流入量のグラフ、性能指標が1秒ごとに更新されます。ON/OFFはポンプを入り切りしながら揺れ、PIDはなめらかに目標へ近づく様子がグラフで分かります。</p>
+      <ul class="wlist"><li>水栓4種(シャワー・食器洗い・洗車・洗濯機)のON/OFFと、目標水位の変更(動画では700 → 800 L)が両方式に同じように反映</li><li>×1 · ×5 · ×10 · ×30倍速を選択(動画では×10)</li><li>平均誤差 · 到達時間 · 最大偏差 · ポンプ回数 · 総流入量が実行中に更新され続ける</li><li>再読み込みしてもグラフが途切れず続きから描画</li></ul>
+      <div class="tg"><i>@Scheduled 1秒</i><i>メモリ上の状態 (ConcurrentHashMap)</i><i>Strategyパターン</i><i>REST API · 1秒ポーリング</i><i>Chart.js</i></div>
+      <a class="ylink" href="https://youtu.be/o_XxeKnV0ao" target="_blank" rel="noopener">YouTubeで開く ↗</a>
+    </div>
+  </article>
+  <article class="wblock rev">
+    <figure class="video">
+      <div class="vbox" data-yt="ZlX2aSrLen0"><video controls playsinline preload="metadata" aria-label="履歴詳細の動画"></video>
+          <div class="ph"><div class="tri"></div><strong>履歴詳細の動画</strong><code>youtu.be/ZlX2aSrLen0</code></div></div>
+    </figure>
+    <div class="wtext">
+      <p class="eyebrow">会員向け機能</p>
+      <h3>シミュレーション履歴</h3>
+      <p class="wlead">終了したシミュレーションは一覧に溜まり、行を押すと詳細画面でON/OFFとPIDを並べて比較できます。終了時に性能指標と5秒間隔の記録がまとめて保存されます。</p>
+      <ul class="wlist"><li>一覧で平均誤差とポンプ回数を両方式で並べて表示、10件ずつページ移動</li><li>詳細: 開始時の設定、指標の比較表、水位グラフ(目標線つき)、流入量・流出量グラフ</li><li>水栓の使用記録表(経過時間 · 水栓 · オン/オフ)</li><li>貯水タンクを削除しても履歴は残る</li></ul>
+      <div class="tg"><i>@Transactional</i><i>一括INSERT</i><i>ページング</i><i>スナップショット保存</i><i>MySQL</i></div>
+      <a class="ylink" href="https://youtu.be/ZlX2aSrLen0" target="_blank" rel="noopener">YouTubeで開く ↗</a>
+    </div>
+  </article>
+  <article class="wblock">
+    <figure class="video">
+      <div class="vbox" data-yt="gEpcC_7K4C0"><video controls playsinline preload="metadata" aria-label="管理者画面の動画"></video>
+          <div class="ph"><div class="tri"></div><strong>管理者画面の動画</strong><code>youtu.be/gEpcC_7K4C0</code></div></div>
+    </figure>
+    <div class="wtext">
+      <p class="eyebrow">管理者向け機能</p>
+      <h3>管理者画面</h3>
+      <p class="wlead">会員一覧を管理し、いま実行中のシミュレーションを確認して強制終了できます。全体の統計で2つの方式の違いも確認します。</p>
+      <ul class="wlist"><li>会員一覧で権限 · 状態を確認し、確認ダイアログを経て無効化 · 有効化(実行中のシミュレーションは自動終了され履歴に保存)</li><li>実行中シミュレーション一覧から強制終了 → 確認後に履歴として保存、実行中の件数がすぐ減る</li><li>現在の実行数 · 本日の開始数 · 全体数 · PIDのほうが安定していた割合、方式別の平均誤差とポンプ回数</li></ul>
+      <div class="tg"><i>ADMIN権限 (/admin/**)</i><i>メモリ参照</i><i>同時実行制御 (synchronized)</i></div>
+      <a class="ylink" href="https://youtu.be/gEpcC_7K4C0" target="_blank" rel="noopener">YouTubeで開く ↗</a>
+    </div>
+  </article>
+  <article class="wblock rev">
+    <figure class="video">
+      <div class="vbox" data-yt="fTQN4kd180c"><video controls playsinline preload="metadata" aria-label="言語切り替えの動画"></video>
+          <div class="ph"><div class="tri"></div><strong>言語切り替えの動画</strong><code>youtu.be/fTQN4kd180c</code></div></div>
+    </figure>
+    <div class="wtext">
+      <p class="eyebrow">共通</p>
+      <h3>韓国語 / 日本語の切り替え</h3>
+      <p class="wlead">画面上部のボタンで韓国語と日本語を切り替えます。貯水タンク一覧、詳細、履歴のどの画面でも切り替えられ、別の画面へ移動しても選んだ言語が保たれます。</p>
+      <ul class="wlist"><li>表の見出し、ボタン、グラフの凡例や軸名まで一緒に変換(入力検証メッセージとエラー応答も同じ仕組み)</li><li>選んだ言語はCookieに保存。Serviceはメッセージキーを投げ、画面とAPIの境界で現在の言語に変換</li><li>2つの言語ファイルのキーが一致するかをテストで確認</li></ul>
+      <div class="tg"><i>MessageSource</i><i>LocaleResolver (Cookie)</i><i>messages.properties</i></div>
+      <a class="ylink" href="https://youtu.be/fTQN4kd180c" target="_blank" rel="noopener">YouTubeで開く ↗</a>
+    </div>
+  </article>
+  <h3 class="others-title">その他の機能</h3>
+  <div class="others">
+    <div class="feat"><b>会員登録 · ログイン</b><p class="fd">ユーザーIDの重複と入力値を検証し、パスワードはBCryptで暗号化して保存します。</p><div class="tg"><i>Spring Security</i><i>BCrypt</i><i>Validation</i></div></div>
+    <div class="feat"><b>貯水タンク · 水栓の管理</b><p class="fd">貯水タンクと水栓を登録 · 修正 · 削除でき、自分のデータだけを見られます。他人のデータには404で応答します。</p><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>Validation</i><i>所有者チェック</i></div></div>
+    <div class="feat"><b>エラー処理</b><p class="fd">入力エラー(400)、未ログイン(401)、存在しないデータ(404)、すでに実行中(409)をJSONで一貫して返します。</p><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
+    <div class="feat"><b>サーバー再起動時の後始末</b><p class="fd">サーバー停止時に残った実行中のシミュレーションを、起動時に中断状態へ変えて整理します。</p><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
+  </div>
 </section>
 
 <section id="arch">
@@ -308,7 +440,11 @@ section { padding-block: 2.25rem; }
   </div>
   <div class="cols">
     <div class="point"><h3>runtime</h3><p>実行中のシミュレーションをメモリ上で管理</p></div>
-    <div class="point"><h3>simulation</h3><p>制御計算。SpringやDBを知らない純粋なJavaなので、サーバーなしでテストできる</p></div>
+    <div class="point"><h3>simulation</h3><p>制御計算。SpringもDBも知らない純粋なJavaなので、サーバーなしでテストできる</p></div>
+  </div>
+  <div class="sdesign">
+    <h3>セキュリティ</h3>
+    <div class="tg"><i>フォームログイン · BCrypt</i><i>URL別の権限 (ADMIN区分)</i><i>CSRFトークン</i><i>他人のデータは404</i><i>SQL #{} バインド</i><i>textContent (XSS対策)</i></div>
   </div>
 </section>
 
@@ -319,17 +455,17 @@ section { padding-block: 2.25rem; }
   </div>
   <div class="pipe">
     <div class="n">開始<small>メモリに登録</small></div><span class="ar">→</span>
-    <div class="n">1秒ごと<small>2方式を計算</small></div><span class="ar">→</span>
+    <div class="n">1秒ごと<small>両方式を計算</small></div><span class="ar">→</span>
     <div class="n">5秒ごと<small>水位を記録</small></div><span class="ar">→</span>
-    <div class="n">停止<small>指標を計算し、一度に保存</small></div>
+    <div class="n">停止<small>指標を計算して一括保存</small></div>
   </div>
-  <p class="note">毎秒DBに書き込まず、メモリ上で計算し、終了時に1つのトランザクションで保存します。サーバーが落ちても、次回の起動時に中断された履歴を整理します。</p>
+  <p class="note">毎秒DBに書き込まず、メモリ上で計算し、終了時に1つのトランザクションで保存します。サーバーが止まっても、次の起動時に中断された履歴を整理します。</p>
 </section>
 
 <section id="control">
   <div class="head">
     <p class="eyebrow">制御を体験</p>
-    <h2>制御工学の視点: 2つの方式を比べる</h2>
+    <h2>制御工学の面白さ: 2つの方式を直接比較</h2>
     <p class="sub">サービスのJava制御コードと同じ計算式です。水の使用量を変えてみてください。(1000Lタンク、650L → 目標700L、30分)</p>
   </div>
   <div class="lab">
@@ -345,19 +481,48 @@ section { padding-block: 2.25rem; }
       <button type="button" class="btn primary" id="replay">最初から再生</button>
     </div>
     <div class="legend" aria-hidden="true">
-      <span class="l-on"><i></i>ON/OFF</span><span class="l-pid"><i></i>PID</span><span class="l-tg"><i></i>目標 700L</span>
+      <span class="l-on"><i></i>ON/OFF</span><span class="l-pid"><i></i>PID</span><span class="l-tg"><i></i>目標700L</span>
     </div>
-    <div class="chart"><svg id="levelChart" viewBox="0 0 760 300" role="img" aria-label="時間経過による水位の比較グラフ"></svg></div>
+    <div class="chart"><svg id="levelChart" viewBox="0 0 760 300" role="img" aria-label="時間経過に伴う水位の比較グラフ"></svg></div>
     <svg id="flowChart" viewBox="0 0 760 146" hidden aria-hidden="true"></svg>
     <div class="tablewrap">
       <table class="stats" id="stats">
-        <thead><tr><th scope="col">30分間の結果</th><th scope="col" class="on">ON/OFF</th><th scope="col" class="pid">PID</th></tr></thead>
+        <thead><tr><th scope="col">30分後の結果</th><th scope="col" class="on">ON/OFF</th><th scope="col" class="pid">PID</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <div class="read" id="read" hidden></div>
   </div>
-  <p class="note">ON/OFFは最大出力で先に目標へ届きますが、その後も目標の周りで揺れ続けます。PIDはゆっくり近づきますが、ほとんど揺れません。</p>
+  <p class="note">ON/OFFは最大出力で先に届きますが目標付近で揺れ続け、PIDはゆっくり近づくもののほとんど揺れません。</p>
+</section>
+
+<section id="issues">
+  <div class="head">
+    <p class="eyebrow">課題と解決</p>
+    <h2>開発中に遭遇した課題</h2>
+  </div>
+  <div class="issues">
+    <div class="issue">
+      <h3>PIDの流入量が不規則に揺れる</h3>
+      <p><b>原因</b>スケジューラーが正確に1秒ごとに呼ばれないのに、水位の変化速度を常に1秒で割って計算していました。</p>
+      <p class="fix"><b>解決</b>直前の計算間隔で割るよう修正。修正前のコードで失敗するテストを先に作って確認しました。</p>
+    </div>
+    <div class="issue">
+      <h3>2つの方式の目標到達時間が同じになる</h3>
+      <p><b>原因</b>到達の許容誤差1%が、ON/OFFのヒステリシス幅(±1%)と同じでした。</p>
+      <p class="fix"><b>解決</b>許容誤差を0.1%に縮め、「目標を横切った瞬間」を到達と定義しました。</p>
+    </div>
+    <div class="issue">
+      <h3>水栓ボタンのクリックがときどき無効になる</h3>
+      <p><b>原因</b>1秒ごとに画面を更新する際にボタンを消して作り直しており、押した瞬間にボタンが入れ替わっていました。</p>
+      <p class="fix"><b>解決</b>ボタンは一度だけ作り、文字と色だけを変えるよう修正しました。</p>
+    </div>
+    <div class="issue">
+      <h3>リアルタイムグラフの点が抜けて線がガタつく</h3>
+      <p><b>原因</b>別のタブへ移るとブラウザがタイマーを遅らせて取得が抜け、倍速実行では一度に数秒分が進みます。</p>
+      <p class="fix"><b>解決</b>取得の間隔が開いたら、サーバーに保存された5秒間隔の記録で空白区間を補います。</p>
+    </div>
+  </div>
 </section>
 
 <section id="docs">
@@ -367,45 +532,17 @@ section { padding-block: 2.25rem; }
     <p class="sub">カードを押すと設計書が開きます。上部の戻るボタンでこの位置に戻れます。</p>
   </div>
   <div class="docs">
-    <a class="doc" href="design_ja/01-requirements.html"><span>設計書 01</span><b>要件定義書</b><small>機能要件 · 業務ルール · 非機能要件</small></a>
-    <a class="doc" href="design_ja/02-system.html"><span>設計書 02</span><b>システム設計書</b><small>構成 · URLと権限 · 処理の流れ · API · セキュリティ</small></a>
-    <a class="doc" href="design_ja/03-database.html"><span>設計書 03</span><b>データベース設計書</b><small>テーブル定義 · 削除ルール · インデックス · コード値</small></a>
-    <a class="doc" href="design_ja/04-erd.html"><span>設計書 04</span><b>ERD</b><small>テーブル間の関係と読み方</small></a>
-  </div>
-</section>
-
-<section id="demo-video">
-  <div class="head">
-    <p class="eyebrow">デモ</p>
-    <h2>画面で見る</h2>
-  </div>
-  <div class="vgrid">
-    <figure class="video">
-      <div class="vbox" data-yt="o_XxeKnV0ao"><video controls playsinline preload="metadata" aria-label="リアルタイムシミュレーション動画"></video>
-        <div class="ph"><div class="tri"></div><strong>リアルタイムシミュレーション</strong><span>30〜40秒</span><code>youtu.be/o_XxeKnV0ao</code></div></div>
-      <figcaption><b>リアルタイム画面</b> 1秒ポーリング · ライブグラフ · <a href="https://youtu.be/o_XxeKnV0ao" target="_blank" rel="noopener">YouTubeで開く</a></figcaption>
-    </figure>
-    <figure class="video">
-      <div class="vbox" data-yt="ZlX2aSrLen0"><video controls playsinline preload="metadata" aria-label="履歴詳細の動画"></video>
-        <div class="ph"><div class="tri"></div><strong>履歴詳細</strong><span>30〜40秒</span><code>youtu.be/ZlX2aSrLen0</code></div></div>
-      <figcaption><b>履歴詳細</b> 指標の比較 · 水栓の使用記録 · <a href="https://youtu.be/ZlX2aSrLen0" target="_blank" rel="noopener">YouTubeで開く</a></figcaption>
-    </figure>
-    <figure class="video">
-      <div class="vbox" data-yt="gEpcC_7K4C0"><video controls playsinline preload="metadata" aria-label="管理者画面の動画"></video>
-        <div class="ph"><div class="tri"></div><strong>管理者画面</strong><span>20〜30秒</span><code>youtu.be/gEpcC_7K4C0</code></div></div>
-      <figcaption><b>管理者</b> 実行状況 · 強制終了 · <a href="https://youtu.be/gEpcC_7K4C0" target="_blank" rel="noopener">YouTubeで開く</a></figcaption>
-    </figure>
-    <figure class="video">
-      <div class="vbox" data-yt="fTQN4kd180c"><video controls playsinline preload="metadata" aria-label="言語切り替えの動画"></video>
-        <div class="ph"><div class="tri"></div><strong>言語切り替え</strong><span>韓国語 / 日本語</span><code>youtu.be/fTQN4kd180c</code></div></div>
-      <figcaption><b>韓国語 / 日本語</b> ボタンで画面を切り替え · <a href="https://youtu.be/fTQN4kd180c" target="_blank" rel="noopener">YouTubeで開く</a></figcaption>
-    </figure>
+    <a class="doc" href="design_ja/01-requirements.html"><span>設計書 01</span><b>要件定義書</b><small>何を作るか: 会員と管理者の機能、目標水位 · 水栓などの業務ルールをまとめています。</small></a>
+    <a class="doc" href="design_ja/02-system.html"><span>設計書 02</span><b>システム設計書</b><small>どう動くか: 階層構成、URL別の権限、処理の流れ、REST API、セキュリティ対策をまとめています。</small></a>
+    <a class="doc" href="design_ja/03-database.html"><span>設計書 03</span><b>データベース設計書</b><small>何を保存するか: 6テーブルのカラム、削除ルール、インデックス、コード値をまとめています。</small></a>
+    <a class="doc" href="design_ja/04-erd.html"><span>設計書 04</span><b>ERD</b><small>テーブルがどうつながるか: 6テーブルの関係を1枚の図で示します。</small></a>
   </div>
 </section>
 
 <footer>
   <span>WaterSim · 貯水タンク水位制御シミュレーター</span>
   <span>Java 21 · Spring Boot 4 · MySQL</span>
+  <span><a href="https://github.com/camel94/watersim" target="_blank" rel="noopener">github.com/camel94/watersim</a></span>
 </footer>
 
 </div>
@@ -574,9 +711,9 @@ var WS = (function () {
     var ratio = b.mae > 0 ? (a.mae / b.mae) : 0;
     var txt = '';
     if (b.reach < 0) {
-      txt = '<div class="r-pid"><b>PIDは目標に届きませんでした</b>水の使用量がポンプの能力に近づくと、PIDは出力の上限に達し、ゆっくりとしか上がりません。</div>';
+      txt = '<div class="r-pid"><b>PIDは目標に届きませんでした</b>水の使用量がポンプ能力に近づくと、PIDは出力の上限に達してゆっくりとしか上がりません。</div>';
     } else {
-      txt = '<div class="r-pid"><b>PID: 平均誤差 ' + b.mae.toFixed(2) + 'L、ポンプ ' + b.starts + '回作動</b>ON/OFFの平均誤差はPIDの' + (ratio >= 1 ? '約' + ratio.toFixed(1) + '倍です。' : 'ほぼ同じ水準です。') + '</div>';
+      txt = '<div class="r-pid"><b>PID: 平均誤差 ' + b.mae.toFixed(2) + 'L、ポンプ ' + b.starts + '回作動</b>ON/OFFの平均誤差はPIDの' + (ratio >= 1 ? '約' + ratio.toFixed(1) + '倍です。' : 'ほぼ同程度です。') + '</div>';
     }
     txt += '<div class="r-on"><b>ON/OFF: 平均誤差 ' + a.mae.toFixed(2) + 'L、ポンプ ' + a.starts + '回作動</b>目標へは' + fmtReach(a.reach) + 'で届きますが、その後も最大' + a.maxDev.toFixed(1) + 'Lまでずれます。</div>';
     $('read').innerHTML = txt;
@@ -615,7 +752,6 @@ var WS = (function () {
   show();   // 처음 화면은 완성된 그래프로 시작한다
 })();
 </script>
-
 <script>
 /* 설계서 카드를 누를 때 스크롤 위치를 저장했다가, 뒤로 돌아오면 글꼴과 영상 칸이 자리를 잡을 때까지 기다리며 그 위치로 복원한다.
    (브라우저의 기본 복원은 글꼴이 처음 내려받아지는 첫 방문에 페이지가 덜 자란 상태라 맨 위로 가는 경우가 있다.) */
@@ -645,4 +781,5 @@ var WS = (function () {
   go();
 })();
 </script>
+
 </body></html>
