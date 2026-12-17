@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{sim.detail.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('simulations')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">
+                <span th:text="${sim.tankName}">가정용 물탱크</span>
+                <span th:if="${sim.status == 'STOPPED'}" class="badge bg-success fs-6" th:text="#{sim.status.stopped}">종료</span>
+                <span th:if="${sim.status == 'RUNNING'}" class="badge bg-primary fs-6" th:text="#{sim.status.running}">실행 중</span>
+                <span th:if="${sim.status == 'ABORTED'}" class="badge bg-secondary fs-6" th:text="#{sim.status.aborted}">중단됨</span>
+            </h1>
+            <span class="text-secondary">
+                <span th:text="${#temporals.format(sim.startedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-12-16 23:00:00</span>
+                <span th:text="#{sim.detail.startedSuffix}">시작</span> · <span th:text="#{sim.col.elapsed}">진행 시간</span> <span th:text="${sim.elapsedSec != null} ? #{time.minSec(${sim.elapsedMinutes}, ${sim.elapsedRest})} : '-'">3분 05초</span>
+            </span>
+        </div>
+        <a th:href="@{/simulations}" class="btn btn-outline-secondary btn-sm" th:text="#{common.toList}">목록으로</a>
+    </div>
+
+    <!-- 이 시뮬레이션 안내: 중단/실행 중이면 지표와 그래프가 없다 -->
+    <div class="alert alert-secondary" th:if="${sim.status == 'ABORTED'}" th:text="#{sim.detail.aborted}">
+        서버가 꺼지면서 중단된 시뮬레이션입니다. 진행 중이던 기록은 저장되지 못해 성능 지표와 그래프가 없습니다.
+    </div>
+    <div class="alert alert-primary" th:if="${sim.status == 'RUNNING'}" th:text="#{sim.detail.running}">
+        아직 실행 중인 시뮬레이션입니다. 종료(STOP)하면 성능 지표와 그래프가 저장됩니다.
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- 시작할 때의 설정 -->
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" th:text="#{sim.detail.startSettings}">시작할 때의 설정</h2>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{tank.col.capacity}">용량</span><strong th:text="${#numbers.formatInteger(sim.capacity, 0, 'COMMA')} + ' L'">1,000 L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{tank.col.initialLevel}">초기 수위</span><strong th:text="${#numbers.formatInteger(sim.initialLevel, 0, 'COMMA')} + ' L'">650 L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{tank.col.targetLevel}">목표 수위</span><strong th:text="${#numbers.formatInteger(sim.targetLevel, 0, 'COMMA')} + ' L'">700 L</strong></div>
+                    <div class="small text-secondary mt-2" th:text="#{sim.detail.targetNote}">시뮬레이션 도중에 목표 수위를 바꿨다면 아래 그래프의 목표선이 계단 모양으로 바뀝니다.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 성능 지표 비교 (종료된 시뮬레이션만) -->
+        <div class="col-lg-8" th:if="${sim.status == 'STOPPED'}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" th:text="#{sim.detail.metrics}">성능 지표 비교</h2>
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr><th th:text="#{sim.detail.metricCol}">지표</th><th class="text-end" style="color:#b35900;">ON/OFF</th><th class="text-end" style="color:#0a58ca;">PID</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td th:text="#{sim.detail.row.finalLevel}">최종 수위 (L)</td>
+                            <td class="text-end" th:text="${sim.onoffFinalLevel != null ? #numbers.formatDecimal(sim.onoffFinalLevel, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                            <td class="text-end" th:text="${sim.pidFinalLevel != null ? #numbers.formatDecimal(sim.pidFinalLevel, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                        </tr>
+                        <tr>
+                            <td th:text="#{sim.detail.row.mae}">평균 절대 오차 MAE (L)</td>
+                            <td class="text-end" th:text="${sim.onoffMae != null ? #numbers.formatDecimal(sim.onoffMae, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                            <td class="text-end" th:text="${sim.pidMae != null ? #numbers.formatDecimal(sim.pidMae, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                        </tr>
+                        <tr>
+                            <td th:text="#{metric.reach}">목표 수위 도달 시간</td>
+                            <td class="text-end" th:text="${sim.onoffReachSec == null} ? #{sim.reach.none} : #{time.minSec(${sim.onoffReachMinutes}, ${sim.onoffReachRest})}">-</td>
+                            <td class="text-end" th:text="${sim.pidReachSec == null} ? #{sim.reach.none} : #{time.minSec(${sim.pidReachMinutes}, ${sim.pidReachRest})}">-</td>
+                        </tr>
+                        <tr>
+                            <td th:text="#{sim.detail.row.maxDev}">도달 후 최대 편차 (L)</td>
+                            <td class="text-end" th:text="${sim.onoffReachSec != null and sim.onoffMaxDev != null ? #numbers.formatDecimal(sim.onoffMaxDev, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                            <td class="text-end" th:text="${sim.pidReachSec != null and sim.pidMaxDev != null ? #numbers.formatDecimal(sim.pidMaxDev, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                        </tr>
+                        <tr>
+                            <td th:text="#{sim.detail.row.pumpStarts}">펌프 가동 횟수 (회)</td>
+                            <td class="text-end" th:text="${sim.onoffPumpStarts != null ? sim.onoffPumpStarts : '-'}">-</td>
+                            <td class="text-end" th:text="${sim.pidPumpStarts != null ? sim.pidPumpStarts : '-'}">-</td>
+                        </tr>
+                        <tr>
+                            <td th:text="#{sim.detail.row.totalInflow}">총 유입량 (L)</td>
+                            <td class="text-end" th:text="${sim.onoffTotalInflow != null ? #numbers.formatDecimal(sim.onoffTotalInflow, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                            <td class="text-end" th:text="${sim.pidTotalInflow != null ? #numbers.formatDecimal(sim.pidTotalInflow, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="small text-secondary mt-2" th:text="#{sim.detail.note}">
+                        MAE 와 펌프 가동 횟수는 작을수록 안정적입니다. 도달 시간은 ON/OFF 가 더 빠를 수 있습니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 그래프. data-simulation-id 를 JavaScript 가 읽어 /api/simulations/{id}/chart 를 호출한다 -->
+    <div id="chart-area" th:attr="data-simulation-id=${sim.simulationId}" th:if="${sim.status != 'RUNNING'}">
+        <div class="alert alert-secondary" id="chart-message" th:text="#{sim.detail.chartLoading}">그래프 데이터를 불러오는 중입니다...</div>
+
+        <div class="card mb-3" id="level-card" hidden>
+            <div class="card-body">
+                <h2 class="h6" th:text="#{sim.detail.levelChart}">수위 변화 (L)</h2>
+                <div style="position: relative; height: 320px;"><canvas id="level-chart"></canvas></div>
+            </div>
+        </div>
+        <div class="card mb-3" id="inflow-card" hidden>
+            <div class="card-body">
+                <h2 class="h6" th:text="#{sim.detail.flowChart}">유입량과 유출량 (L/min)</h2>
+                <div style="position: relative; height: 280px;"><canvas id="inflow-chart"></canvas></div>
+            </div>
+        </div>
+        <div class="card mb-3" id="events-card" hidden>
+            <div class="card-body">
+                <h2 class="h6" th:text="#{sim.detail.events}">수도 사용 기록</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th th:text="#{sim.elapsed}">경과 시간</th><th th:text="#{sim.detail.outlet}">수도</th><th th:text="#{sim.detail.action}">동작</th></tr></thead>
+                    <tbody id="events-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:replace="~{fragments/layout :: i18nScript}"></script>
+<script th:src="@{/js/simulation-chart.js}"></script>
+</body>
+</html>

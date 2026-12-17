@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>要件定義書 - WaterSim</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="doc.css">
+</head><body><div class="wrap">
+<a class="back" href="../index_ja.html">← プロジェクト紹介へ</a>
+<p class="eyebrow">設計書 01 · WaterSim</p>
+<h1>要件定義書</h1>
+<p class="meta">機能要件、業務ルール、非機能要件</p>
+
+<h2>機能要件</h2>
+<div class="tw"><table>
+<thead><tr><th>領域</th><th>要件</th></tr></thead><tbody>
+<tr><td>会員</td><td>会員登録(ID重複チェック、パスワード確認) · ログイン/ログアウト · 無効化された会員はログイン不可</td></tr>
+<tr><td>貯水タンク</td><td>登録 · 一覧 · 詳細 · 編集 · 削除 · 登録時に標準の水栓4つを自動作成</td></tr>
+<tr><td>シミュレーション</td><td>開始 · 停止 · 水栓のON/OFF · 目標水位の変更 · ON/OFF制御とPID制御を同じ条件で同時に実行 · 1秒ごとに状態を更新</td></tr>
+<tr><td>リアルタイム画面</td><td>水位、ポンプ流入量、性能指標の表示 · リアルタイムグラフ</td></tr>
+<tr><td>履歴</td><td>終了時に指標と5秒間隔の記録を保存 · 履歴一覧(10件ずつ) · 履歴詳細(指標の比較表、グラフ、水栓の使用記録)</td></tr>
+<tr><td>管理者</td><td>会員一覧 · 無効化/有効化 · 実行中シミュレーションの一覧と統計 · 強制終了</td></tr>
+<tr><td>多言語</td><td>韓国語/日本語の切り替え(画面、検証メッセージ、エラー応答、JavaScriptの文言)</td></tr>
+</tbody></table></div>
+
+<h2>業務ルール</h2>
+<ul class="rules">
+<li>IDは英数字4〜20文字、パスワードは4〜20文字、名前は20文字以下。</li>
+<li>貯水タンクの容量は500〜2000L。初期水位と目標水位は0以上、容量以下。</li>
+<li>1人の会員が作れる貯水タンクは最大3つ。</li>
+<li>実行中の貯水タンクは編集も削除もできない。</li>
+<li>同じ貯水タンクを同時に2回実行することはできない(実行中なら409)。</li>
+<li>無効化された会員は新しいシミュレーションを開始できない。</li>
+<li>会員を無効化すると、その会員の実行中シミュレーションを先に停止し、履歴を保存する。</li>
+<li>管理者は自分自身を無効化できない。</li>
+<li>他の会員の貯水タンクと履歴は、「存在しない」場合と同じ404で応答する。</li>
+<li>目標水位は0〜容量の範囲でのみ変更できる。2つの制御方式に同じように適用する。</li>
+<li>サーバー停止で終了できなかった履歴(RUNNING)は、次回の起動時にABORTEDへ整理する。</li>
+</ul>
+
+<h2>非機能要件</h2>
+<div class="grid2">
+<div class="box"><b>性能</b>実行中の状態はメモリ上で処理し、終了時に一括保存してDBの負荷を減らす。</div>
+<div class="box"><b>セキュリティ</b>BCryptによる暗号化、CSRFトークン、URLごとの権限、クエリ段階での所有者チェック。</div>
+<div class="box"><b>品質</b>制御ロジック、ルール、リアルタイム処理を130以上のJUnitテストで検証。</div>
+<div class="box"><b>制約</b>実行状態がサーバーのメモリ上にあるため、サーバー1台の構成を前提とする。</div>
+</div>
+</div></body></html>

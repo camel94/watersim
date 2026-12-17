@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.MemberMapper">
+
+    <!-- 전체 회원 조회 (비밀번호는 가져오지 않는다) -->
+    <select id="findAll" resultType="com.watersim.dto.MemberDTO">
+        select member_id, user_id, name, role, enabled, created_at
+        from member
+        order by member_id
+    </select>
+
+    <!-- 회원 번호로 1명 조회 (비밀번호는 필요 없으므로 가져오지 않는다) -->
+    <select id="findById" resultType="com.watersim.dto.MemberDTO">
+        select member_id, user_id, name, role, enabled, created_at
+        from member
+        where member_id = #{memberId}
+    </select>
+
+    <!-- 아이디로 1명 조회. 로그인할 때 비밀번호를 비교해야 하므로 password 도 가져온다 -->
+    <select id="findByUserId" resultType="com.watersim.dto.MemberDTO">
+        select member_id, user_id, password, name, role, enabled, created_at
+        from member
+        where user_id = #{userId}
+    </select>
+
+    <!-- 아이디 개수 세기 -->
+    <select id="countByUserId" resultType="int">
+        select count(*)
+        from member
+        where user_id = #{userId}
+    </select>
+
+    <!-- 회원 등록 -->
+    <insert id="insert">
+        insert into member (user_id, password, name, role, enabled)
+        values (#{userId}, #{password}, #{name}, #{role}, #{enabled})
+    </insert>
+
+    <!-- 사용 여부 변경. 어떤 회원(where)의 어떤 값(set)을 바꿀지 적는다.
+         where 를 빼먹으면 모든 회원이 바뀌므로 항상 확인할 것! -->
+    <update id="updateEnabled">
+        update member
+        set enabled = #{enabled}
+        where member_id = #{memberId}
+    </update>
+
+</mapper>

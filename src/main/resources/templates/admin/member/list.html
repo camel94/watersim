@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.admin.members})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: adminNavbar('members')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h1 class="h4 mb-0" th:text="#{nav.admin.members}">회원 관리</h1>
+        <span class="text-secondary" th:text="#{admin.members.total(${members.size()})}">전체 0명</span>
+    </div>
+
+    <!-- Controller 가 redirect 할 때 flash 로 담아 보낸 알림 메시지를 보여준다 (없으면 안 보임) -->
+    <div class="alert alert-success" th:if="${message}" th:text="${message}">처리되었습니다.</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">오류가 발생했습니다.</div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th th:text="#{tank.col.no}">번호</th>
+                    <th th:text="#{login.userId}">아이디</th>
+                    <th th:text="#{signup.name}">이름</th>
+                    <th th:text="#{admin.members.role}">권한</th>
+                    <th th:text="#{tank.col.status}">상태</th>
+                    <th th:text="#{admin.members.joinedAt}">가입일</th>
+                    <th th:text="#{admin.manage}">관리</th> <!-- 새로 추가된 칸 -->
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${members}">
+                    <td th:text="${m.memberId}">1</td>
+                    <td th:text="${m.userId}">user01</td>
+                    <td th:text="${m.name}">홍길동</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${m.role == 'ADMIN'} ? 'bg-warning text-dark' : 'bg-secondary'"
+                              th:text="${m.role == 'ADMIN'} ? #{nav.admin.badge} : #{admin.members.roleUser}">사용자</span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${m.enabled} ? 'bg-success' : 'bg-danger'"
+                              th:text="${m.enabled} ? #{admin.members.statusNormal} : #{admin.members.statusDisabled}">정상</span>
+                    </td>
+                    <td th:text="${#temporals.format(m.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-27 09:00</td>
+                    <td>
+                        <!-- 본인(로그인한 관리자) 줄에는 버튼을 누를 수 없게 한다 -->
+                        <span class="text-secondary small" th:if="${m.memberId == loginMemberId}" th:text="#{admin.members.self}">본인 계정</span>
+
+                        <!-- 다른 회원 줄: 상태를 바꾸는 버튼
+                             데이터를 바꾸는 요청이므로 링크(GET)가 아니라 form(POST)으로 보낸다.
+                             th:action 을 쓰면 보안 토큰(CSRF)이 자동으로 같이 전송된다
+                             @{/admin/members/{id}/enabled(id=...)} : {id} 자리에 회원 번호가 들어간다 -->
+                        <form th:unless="${m.memberId == loginMemberId}"
+                              th:action="@{/admin/members/{id}/enabled(id=${m.memberId})}"
+                              method="post" class="d-inline">
+                            <!-- 숨겨 둔 값: 현재가 정상이면 false(비활성화), 비활성이면 true(활성화)를 보낸다 -->
+                            <input type="hidden" name="enabled" th:value="${!m.enabled}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${m.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                    th:text="${m.enabled} ? #{admin.members.disable} : #{admin.members.enable}"
+                                    th:attr="data-confirm=#{admin.members.confirmChange(${m.userId})}"
+                                    onclick="return confirm(this.dataset.confirm)">변경</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${members.isEmpty()}">
+                    <td colspan="7" class="text-center text-secondary py-4" th:text="#{admin.members.empty}">등록된 회원이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

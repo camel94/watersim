@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.SimulationHistoryMapper">
+
+    <!-- 여러 줄을 한 번의 insert 로 저장한다
+         foreach : list 의 항목을 하나씩 꺼내(item="h") 괄호 묶음 (...) 을 만들고, 사이에 쉼표(separator)를 넣는다
+         결과 SQL : insert into ... values (...), (...), (...) -->
+    <insert id="insertAll">
+        insert into simulation_history
+        (simulation_id, elapsed_sec, target_level, onoff_level, pid_level, onoff_inflow, pid_inflow, outflow, onoff_pump_on)
+        values
+        <foreach collection="list" item="h" separator=",">
+            (#{simulationId}, #{h.elapsedSec}, #{h.targetLevel}, #{h.onoffLevel}, #{h.pidLevel},
+            #{h.onoffInflow}, #{h.pidInflow}, #{h.outflow}, #{h.onoffPumpOn})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.SimulationQueryMapper">
+
+    <!-- 내 이력 한 페이지: member_id 조건이 있으므로 남의 이력은 나오지 않는다.
+         정렬 기준이 같은 값(시작 시각이 같음)이어도 페이지 사이에 순서가 흔들리지 않도록 simulation_id 를 함께 쓴다 -->
+    <select id="findPageByMemberId" resultType="com.watersim.dto.SimulationDTO">
+        select *
+        from simulation
+        where member_id = #{memberId}
+        order by started_at desc, simulation_id desc
+        limit #{limit} offset #{offset}
+    </select>
+
+    <!-- 내 이력 전체 개수 -->
+    <select id="countByMemberId" resultType="long">
+        select count(*)
+        from simulation
+        where member_id = #{memberId}
+    </select>
+
+    <!-- 이력 1건: 번호와 주인이 모두 맞아야 나온다 (남의 번호를 넣으면 null) -->
+    <select id="findByIdAndMemberId" resultType="com.watersim.dto.SimulationDTO">
+        select *
+        from simulation
+        where simulation_id = #{simulationId}
+        and member_id = #{memberId}
+    </select>
+
+    <!-- 상태 기록: 주인 확인은 Service 가 위의 findByIdAndMemberId 로 먼저 한다 -->
+    <select id="findHistory" resultType="com.watersim.dto.SimulationHistoryDTO">
+        select *
+        from simulation_history
+        where simulation_id = #{simulationId}
+        order by elapsed_sec, history_id
+    </select>
+
+    <select id="findOutletEvents" resultType="com.watersim.dto.OutletUsageDTO">
+        select *
+        from outlet_usage_history
+        where simulation_id = #{simulationId}
+        order by elapsed_sec, event_id
+    </select>
+
+</mapper>

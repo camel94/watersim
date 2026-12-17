@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WaterSim 프로젝트 소개</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="물탱크 수위 제어 시뮬레이터 WaterSim의 백엔드 포트폴리오 소개 페이지입니다. 기능별로 사용한 기술을 도식으로 보여 주고, 계층 구조와 처리 흐름, ON/OFF와 PID 제어 비교 체험, 요구사항·시스템·DB·ERD 설계서 링크를 담았습니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 레이아웃: 한 줄 흐름의 소개 문서. 영상 칸(16:9)이 섹션 사이사이에 들어간다. 제어실 계기판처럼 차분한 배경에 ON/OFF(주황)와 PID(청록 파랑) 두 색만 강조한다. */
+:root {
+  --bg: #F2F6F7;
+  --surface: #FFFFFF;
+  --ink: #0E2533;
+  --muted: #4F6577;
+  --line: #D3DFE5;
+  --pid: #0B6E99;
+  --onoff: #B84F0A;
+  --soft: #DDEEF5;
+  --soft-warm: #FBEBDD;
+  --code-bg: #0E2533;
+  --code-ink: #DCEBF2;
+  --good: #1F7A4D;
+  --font-display: "Space Grotesk", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1820; --surface: #112430; --ink: #E4EEF3; --muted: #93A9B8; --line: #223A47;
+    --pid: #55B8E3; --onoff: #F0954A; --soft: #123242; --soft-warm: #3A2616;
+    --code-bg: #07121A; --code-ink: #CFE3EE; --good: #5CCB93;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1820; --surface: #112430; --ink: #E4EEF3; --muted: #93A9B8; --line: #223A47;
+  --pid: #55B8E3; --onoff: #F0954A; --soft: #123242; --soft-warm: #3A2616;
+  --code-bg: #07121A; --code-ink: #CFE3EE; --good: #5CCB93;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.75;
+  padding-block: 0 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.wrap { max-width: 1040px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.125rem; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--pid); }
+code, pre { font-family: var(--font-mono); }
+code { font-size: 0.88em; background: var(--soft); padding: 0.1em 0.4em; border-radius: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--pid); outline-offset: 2px; }
+
+/* 히어로 */
+.hero { padding-block: 3.5rem 2.5rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
+.hero h1 { font-size: clamp(2.3rem, 1.5rem + 3.5vw, 3.7rem); letter-spacing: -0.02em; margin-block: 0.5rem 1rem; }
+.hero .lead { font-size: 1.1rem; color: var(--muted); }
+.ruler { border-left: 3px solid var(--ink); padding-left: 1.25rem; background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 14px); background-size: 8px 100%; background-repeat: no-repeat; background-position: left top; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+.chips li { font-family: var(--font-mono); font-size: 0.78rem; border: 1px solid var(--line); background: var(--surface); padding: 0.2rem 0.65rem; border-radius: 999px; }
+.toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1.5rem; font-size: 0.92rem; }
+
+/* 섹션 */
+section { padding-block: 3rem; border-top: 1px solid var(--line); }
+section > .head { display: grid; gap: 0.6rem; margin-bottom: 1.75rem; }
+.sub { color: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.25rem; }
+.cols > * { min-width: 0; }
+.point h3 { margin-bottom: 0.35rem; }
+.point p { color: var(--muted); font-size: 0.97rem; }
+
+/* 영상 칸 */
+figure.video { margin: 2rem 0 0; }
+.vbox { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.vbox video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--code-bg); }
+.vbox .ph { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.45rem; padding: 1rem; text-align: center; color: var(--code-ink); }
+.vbox .ph .tri { width: 0; height: 0; border-left: 22px solid var(--code-ink); border-top: 14px solid transparent; border-bottom: 14px solid transparent; opacity: 0.7; }
+.vbox .ph strong { font-family: var(--font-display); font-size: 1.05rem; }
+.vbox .ph span { font-size: 0.85rem; opacity: 0.8; max-width: 44ch; }
+.vbox .ph code { background: rgba(255,255,255,0.12); color: var(--code-ink); }
+.vbox.loaded .ph { display: none; }
+.vbox:not(.loaded) video { visibility: hidden; }
+figcaption { margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); max-width: 72ch; }
+figcaption b { color: var(--ink); font-weight: 500; }
+
+/* 체험 시뮬레이션 */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; margin-bottom: 1rem; }
+.field { display: grid; gap: 0.3rem; min-width: 0; }
+.field label { font-size: 0.85rem; color: var(--muted); }
+.field output { font-family: var(--font-mono); font-weight: 500; }
+input[type="range"] { width: min(100%, 280px); accent-color: var(--pid); }
+.btn { font: inherit; font-size: 0.92rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 0.45rem 0.9rem; cursor: pointer; }
+.btn:hover { border-color: var(--pid); }
+.btn.primary { background: var(--pid); border-color: var(--pid); color: var(--surface); font-weight: 500; }
+.btn[aria-pressed="true"] { border-color: var(--pid); background: var(--soft); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.88rem; margin: 0.25rem 0 0.5rem; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 0.4rem; }
+.legend .l-on i { border-color: var(--onoff); }
+.legend .l-pid i { border-color: var(--pid); }
+.legend .l-tg i { border-top: 2px dashed var(--muted); }
+.legend .l-band i { height: 10px; border: 0; background: var(--soft); outline: 1px solid var(--line); }
+.chart { width: 100%; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 520px; height: auto; font-family: var(--font-mono); }
+.chart .lbl { font-size: 11px; fill: var(--muted); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .ttl { font-size: 12px; fill: var(--ink); font-family: var(--font-body); }
+.stats { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.93rem; }
+.stats th, .stats td { text-align: right; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.stats th:first-child, .stats td:first-child { text-align: left; }
+.stats thead th { font-weight: 500; }
+.stats .on { color: var(--onoff); font-weight: 700; }
+.stats .pid { color: var(--pid); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+.note { font-size: 0.88rem; color: var(--muted); margin-top: 0.75rem; }
+.read { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.read > div { padding: 0.9rem 1rem; border-radius: 8px; font-size: 0.95rem; }
+.read .r-on { background: var(--soft-warm); }
+.read .r-pid { background: var(--soft); }
+.read b { display: block; margin-bottom: 0.2rem; }
+
+/* 구조 */
+.layers { display: grid; gap: 0.5rem; }
+.layer { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; align-items: baseline; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 1rem; }
+.layer b { font-family: var(--font-display); }
+.layer span { color: var(--muted); font-size: 0.93rem; }
+.layer + .layer::before { content: none; }
+.arrow { text-align: center; color: var(--muted); font-family: var(--font-mono); line-height: 1; }
+.flow { display: grid; gap: 0.75rem; counter-reset: s; padding: 0; margin: 0; list-style: none; }
+.flow li { counter-increment: s; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.75rem; }
+.flow li::before { content: counter(s); font-family: var(--font-mono); font-size: 0.85rem; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--pid); color: var(--pid); }
+.flow p { color: var(--muted); }
+.flow p b { color: var(--ink); font-weight: 500; }
+pre { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 1rem 1.1rem; font-size: 0.84rem; line-height: 1.6; overflow-x: auto; margin: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0.75rem; }
+.stack > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; }
+.stack b { display: block; font-family: var(--font-display); margin-bottom: 0.2rem; }
+.stack span { font-size: 0.9rem; color: var(--muted); }
+.list { display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.list li:last-child { border-bottom: 0; }
+.list b { font-weight: 500; }
+.list span { color: var(--muted); }
+footer { padding-top: 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .layer { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .list li { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 2.25rem 1.5rem; }
+  section { padding-block: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- 백엔드 소개용 추가 스타일 ---- */
+html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+.snav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.snav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0 auto; padding: 0.55rem 0; max-width: 1040px; overflow-x: auto; white-space: nowrap; font-size: 0.88rem; scrollbar-width: thin; }
+.snav a { text-decoration: none; color: var(--muted); }
+.snav a:hover { color: var(--pid); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+.tile { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0.6rem 0.8rem; }
+.tile b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; }
+.tile span { font-size: 0.8rem; color: var(--muted); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tbl th, .tbl td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl thead th { font-weight: 500; color: var(--muted); font-size: 0.82rem; }
+.tbl td:first-child { font-family: var(--font-mono); font-size: 0.82rem; white-space: nowrap; }
+.tbl.wrapfirst td:first-child { white-space: normal; }
+.m { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; padding: 0.1rem 0.4rem; border-radius: 4px; margin-right: 0.45rem; }
+.m.get { background: var(--soft); color: var(--pid); }
+.m.post { background: var(--soft-warm); color: var(--onoff); }
+.erd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.erd > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+.erd h4 { margin: 0; padding: 0.5rem 0.8rem; font-family: var(--font-mono); font-size: 0.88rem; background: var(--code-bg); color: var(--code-ink); }
+.erd ul { list-style: none; margin: 0; padding: 0.5rem 0.8rem 0.7rem; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; color: var(--muted); }
+.erd li b { color: var(--ink); font-weight: 500; }
+.erd .k { font-size: 0.68rem; color: var(--pid); margin-left: 0.3rem; }
+.erd p { padding: 0 0.8rem 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.rel { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); display: grid; gap: 0.2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.rel b { color: var(--ink); font-weight: 500; }
+.callout { border-left: 3px solid var(--pid); background: var(--soft); padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; font-size: 0.95rem; max-width: 76ch; }
+.callout b { font-weight: 500; }
+.tag { display: inline-block; font-size: 0.72rem; font-family: var(--font-mono); border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.55rem; color: var(--muted); margin-right: 0.35rem; vertical-align: middle; }
+h3.sec { margin: 2.25rem 0 0.75rem; }
+.vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; }
+.vgrid figure.video { margin: 0; min-width: 0; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.cmp > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; min-width: 0; }
+.cmp b { display: block; margin-bottom: 0.3rem; }
+.cmp .bad { color: var(--onoff); }
+.cmp .good { color: var(--good); }
+.cmp p { font-size: 0.93rem; color: var(--muted); }
+[hidden] { display: none !important; }
+.pipe { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; margin: 0.5rem 0 1.25rem; }
+.pipe .n { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.9rem; font-weight: 500; min-width: 0; }
+.pipe .n small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; line-height: 1.4; }
+.pipe .ar { align-self: center; color: var(--muted); font-family: var(--font-mono); }
+@media (max-width: 600px) { .pipe { flex-direction: column; } .pipe .ar { text-align: center; transform: rotate(90deg); } }
+.cols .point p { margin-top: 0; }
+.fmap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.fcol { display: grid; gap: 0.6rem; min-width: 0; padding: 0.8rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); }
+.fcol.mem { border-top-color: var(--pid); } .fcol.adm { border-top-color: var(--onoff); } .fcol.com { border-top-color: var(--good); }
+.fcol h3 { font-size: 0.95rem; color: var(--muted); }
+.feat { background: var(--bg); border-radius: 8px; padding: 0.55rem 0.7rem; min-width: 0; }
+.feat b { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.3rem; line-height: 1.4; }
+.tg { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tg i { font-style: normal; font-family: var(--font-mono); font-size: 0.72rem; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.05rem 0.55rem; }
+.docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0.75rem; }
+.doc { display: grid; gap: 0.2rem; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
+.doc:hover { border-color: var(--pid); }
+.doc span { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--pid); }
+.doc b { font-family: var(--font-display); font-size: 1.05rem; }
+.doc small { color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+section { padding-block: 2.25rem; }
+.vgrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.vgrid .ph span { font-size: 0.78rem; }
+.vgrid .ph strong { font-size: 0.92rem; }
+.hero { padding-block: 2.5rem 1.5rem; }
+@media (max-width: 860px) { .fmap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head><body>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-grid">
+    <div class="ruler">
+      <p class="eyebrow">Backend Portfolio · Spring Boot</p>
+      <h1>WaterSim</h1>
+      <p class="lead">물탱크 수위를 <b>ON/OFF 제어</b>와 <b>PID 제어</b>로 동시에 돌려 비교하는 Spring Boot 웹 서비스. 로그인, 권한, 실시간 처리, 이력 저장, 관리자 기능까지 백엔드 전체를 직접 설계했습니다.</p>
+      <div class="tiles" aria-label="규모">
+        <div class="tile"><b>6</b><span>DB 테이블</span></div>
+        <div class="tile"><b>7</b><span>REST API</span></div>
+        <div class="tile"><b>2</b><span>권한</span></div>
+        <div class="tile"><b>130+</b><span>테스트</span></div>
+        <div class="tile"><b>2</b><span>언어</span></div>
+      </div>
+    </div>
+    <figure class="video" style="margin:0">
+      <div class="vbox" data-yt="kdE-AoXbsxU">
+        <video controls playsinline preload="metadata" aria-label="전체 시연 영상"></video>
+        <div class="ph"><div class="tri"></div><strong>전체 시연 영상</strong><span>로그인부터 이력 확인까지 (60~90초)</span><code>youtu.be/kdE-AoXbsxU</code></div>
+      </div>
+      <figcaption><a href="https://youtu.be/kdE-AoXbsxU" target="_blank" rel="noopener">YouTube에서 열기</a></figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="snav" aria-label="목차">
+  <ul><li><a href="#features">기능과 기술</a></li><li><a href="#arch">구조</a></li><li><a href="#flow">처리 흐름</a></li><li><a href="#control">제어 체험</a></li><li><a href="#docs">설계서</a></li><li><a href="#demo-video">시연</a></li></ul>
+</nav>
+
+<section id="features">
+  <div class="head">
+    <p class="eyebrow">기능과 기술</p>
+    <h2>어떤 기능에 어떤 기술을 썼나</h2>
+  </div>
+  <div class="fmap">
+    <div class="fcol mem">
+      <h3>회원 기능</h3>
+      <div class="feat"><b>회원가입 · 로그인</b><div class="tg"><i>Spring Security</i><i>BCrypt</i><i>Validation</i></div></div>
+      <div class="feat"><b>물탱크 · 수도 관리</b><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>소유자 확인</i></div></div>
+      <div class="feat"><b>시뮬레이션 실행</b><div class="tg"><i>@Scheduled 1초</i><i>메모리 상태</i><i>Strategy 패턴</i></div></div>
+      <div class="feat"><b>실시간 그래프</b><div class="tg"><i>REST API (JSON)</i><i>1초 폴링</i><i>Chart.js</i></div></div>
+      <div class="feat"><b>이력 저장 · 조회</b><div class="tg"><i>일괄 INSERT</i><i>페이징</i><i>MySQL</i></div></div>
+    </div>
+    <div class="fcol adm">
+      <h3>관리자 기능</h3>
+      <div class="feat"><b>회원 비활성화</b><div class="tg"><i>ADMIN 권한</i><i>실행 중 시뮬레이션 중지</i></div></div>
+      <div class="feat"><b>실행 현황 · 강제 종료</b><div class="tg"><i>메모리 조회</i><i>동시성 처리</i></div></div>
+    </div>
+    <div class="fcol com">
+      <h3>공통</h3>
+      <div class="feat"><b>한국어 / 日本語</b><div class="tg"><i>MessageSource</i><i>LocaleResolver</i></div></div>
+      <div class="feat"><b>오류 처리</b><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
+      <div class="feat"><b>서버 재시작 정리</b><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
+      <div class="feat"><b>품질</b><div class="tg"><i>JUnit 5</i><i>130+ 테스트</i></div></div>
+    </div>
+  </div>
+  <p class="note">스택: Java 21 · Spring Boot 4 · Spring Security · MyBatis · MySQL · Thymeleaf · Bootstrap 5 · Chart.js · Gradle</p>
+</section>
+
+<section id="arch">
+  <div class="head">
+    <p class="eyebrow">구조</p>
+    <h2>계층 구조</h2>
+  </div>
+  <div class="pipe">
+    <div class="n">브라우저<small>Thymeleaf · JS</small></div><span class="ar">→</span>
+    <div class="n">Security<small>로그인 · 권한</small></div><span class="ar">→</span>
+    <div class="n">Controller<small>화면 · API · 관리자</small></div><span class="ar">→</span>
+    <div class="n">Service<small>규칙 · 트랜잭션</small></div><span class="ar">→</span>
+    <div class="n">Mapper<small>MyBatis</small></div><span class="ar">→</span>
+    <div class="n">MySQL<small>6 테이블</small></div>
+  </div>
+  <div class="cols">
+    <div class="point"><h3>runtime</h3><p>실행 중 시뮬레이션을 메모리에서 관리</p></div>
+    <div class="point"><h3>simulation</h3><p>제어 계산. Spring과 DB를 모르는 순수 Java라 서버 없이 테스트</p></div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="head">
+    <p class="eyebrow">처리 흐름</p>
+    <h2>시뮬레이션 한 번의 흐름</h2>
+  </div>
+  <div class="pipe">
+    <div class="n">시작<small>메모리에 등록</small></div><span class="ar">→</span>
+    <div class="n">1초마다<small>두 방식 계산</small></div><span class="ar">→</span>
+    <div class="n">5초마다<small>수위 기록</small></div><span class="ar">→</span>
+    <div class="n">정지<small>지표 계산 후 한 번에 저장</small></div>
+  </div>
+  <p class="note">매초 DB에 쓰지 않고 메모리에서 계산한 뒤 종료할 때 한 트랜잭션으로 저장합니다. 서버가 꺼져도 다음 기동 때 중단된 이력을 정리합니다.</p>
+</section>
+
+<section id="control">
+  <div class="head">
+    <p class="eyebrow">제어 체험</p>
+    <h2>제어공학 쪽: 두 방식을 직접 비교</h2>
+    <p class="sub">서비스의 Java 제어 코드와 같은 계산식입니다. 물 사용량을 바꿔 보세요. (1000L 탱크, 650L → 목표 700L, 30분)</p>
+  </div>
+  <div class="lab">
+    <div class="controls">
+      <div class="field">
+        <label for="outflow">물 사용량 (L/min) <output id="outflowOut" for="outflow">16</output></label>
+        <input id="outflow" type="range" min="0" max="45" step="1" value="16">
+      </div>
+      <div class="btnrow" role="group" aria-label="미리 정한 조건">
+        <button type="button" class="btn" id="p16" aria-pressed="true">사용량 16</button>
+        <button type="button" class="btn" id="p39" aria-pressed="false">사용량 39</button>
+      </div>
+      <button type="button" class="btn primary" id="replay">처음부터 재생</button>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span class="l-on"><i></i>ON/OFF</span><span class="l-pid"><i></i>PID</span><span class="l-tg"><i></i>목표 700L</span>
+    </div>
+    <div class="chart"><svg id="levelChart" viewBox="0 0 760 300" role="img" aria-label="시간에 따른 수위 비교 그래프"></svg></div>
+    <svg id="flowChart" viewBox="0 0 760 146" hidden aria-hidden="true"></svg>
+    <div class="tablewrap">
+      <table class="stats" id="stats">
+        <thead><tr><th scope="col">30분 결과</th><th scope="col" class="on">ON/OFF</th><th scope="col" class="pid">PID</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="read" id="read" hidden></div>
+  </div>
+  <p class="note">ON/OFF는 최대 출력으로 먼저 닿지만 목표 주변에서 계속 출렁이고, PID는 천천히 붙지만 거의 흔들리지 않습니다.</p>
+</section>
+
+<section id="docs">
+  <div class="head">
+    <p class="eyebrow">설계서</p>
+    <h2>상세 내용은 설계서에서</h2>
+    <p class="sub">카드를 누르면 새 탭에서 열립니다.</p>
+  </div>
+  <div class="docs">
+    <a class="doc" href="design/01-requirements.html" target="_blank" rel="noopener"><span>설계서 01</span><b>요구사항 설계서</b><small>기능 요구사항 · 업무 규칙 · 비기능 요구사항</small></a>
+    <a class="doc" href="design/02-system.html" target="_blank" rel="noopener"><span>설계서 02</span><b>시스템 설계서</b><small>구성 · URL과 권한 · 처리 흐름 · API · 보안</small></a>
+    <a class="doc" href="design/03-database.html" target="_blank" rel="noopener"><span>설계서 03</span><b>데이터베이스 설계서</b><small>테이블 정의 · 삭제 규칙 · 인덱스 · 코드값</small></a>
+    <a class="doc" href="design/04-erd.html" target="_blank" rel="noopener"><span>설계서 04</span><b>ERD</b><small>테이블 사이의 관계와 읽는 법</small></a>
+  </div>
+</section>
+
+<section id="demo-video">
+  <div class="head">
+    <p class="eyebrow">시연</p>
+    <h2>화면으로 보기</h2>
+    <p class="sub">시연 영상은 일본어 화면으로 녹화했습니다. 기능은 한국어 화면과 같습니다.</p>
+  </div>
+  <div class="vgrid">
+    <figure class="video">
+      <div class="vbox" data-yt="o_XxeKnV0ao"><video controls playsinline preload="metadata" aria-label="실시간 시뮬레이션 영상"></video>
+        <div class="ph"><div class="tri"></div><strong>실시간 시뮬레이션</strong><span>30~40초</span><code>youtu.be/o_XxeKnV0ao</code></div></div>
+      <figcaption><b>실시간 화면</b> 1초 폴링 · 라이브 그래프 · <a href="https://youtu.be/o_XxeKnV0ao" target="_blank" rel="noopener">YouTube에서 열기</a></figcaption>
+    </figure>
+    <figure class="video">
+      <div class="vbox" data-yt="ZlX2aSrLen0"><video controls playsinline preload="metadata" aria-label="이력 상세 영상"></video>
+        <div class="ph"><div class="tri"></div><strong>이력 상세</strong><span>30~40초</span><code>youtu.be/ZlX2aSrLen0</code></div></div>
+      <figcaption><b>이력 상세</b> 지표 비교 · 수도 사용 기록 · <a href="https://youtu.be/ZlX2aSrLen0" target="_blank" rel="noopener">YouTube에서 열기</a></figcaption>
+    </figure>
+    <figure class="video">
+      <div class="vbox" data-yt="gEpcC_7K4C0"><video controls playsinline preload="metadata" aria-label="관리자 영상"></video>
+        <div class="ph"><div class="tri"></div><strong>관리자 화면</strong><span>20~30초</span><code>youtu.be/gEpcC_7K4C0</code></div></div>
+      <figcaption><b>관리자</b> 실행 현황 · 강제 종료 · <a href="https://youtu.be/gEpcC_7K4C0" target="_blank" rel="noopener">YouTube에서 열기</a></figcaption>
+    </figure>
+    <figure class="video">
+      <div class="vbox" data-yt="fTQN4kd180c"><video controls playsinline preload="metadata" aria-label="언어 전환 영상"></video>
+        <div class="ph"><div class="tri"></div><strong>언어 전환</strong><span>한국어 / 日本語</span><code>youtu.be/fTQN4kd180c</code></div></div>
+      <figcaption><b>한국어 / 日本語</b> 버튼으로 화면 전환 · <a href="https://youtu.be/fTQN4kd180c" target="_blank" rel="noopener">YouTube에서 열기</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer>
+  <span>WaterSim · 물탱크 수위 제어 시뮬레이터</span>
+  <span>Java 21 · Spring Boot 4 · MySQL</span>
+</footer>
+
+</div>
+
+<script>
+/* WaterSim 제어 로직 (Java 코드를 그대로 옮긴 것) */
+var WS = (function () {
+  var CAP = 1000, MAXF = 60, KP = 6.0, KI = 0.15, KD = 10.0, HYS = 0.01;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function onOff() {
+    var on = false;
+    return {
+      calc: function (level, target) {
+        var lo = Math.max(target - CAP * HYS, 0), hi = Math.min(target + CAP * HYS, CAP);
+        if (level <= lo) on = true; else if (level >= hi) on = false;
+        return on ? MAXF : 0;
+      },
+      actual: function () {}
+    };
+  }
+
+  function pid() {
+    var integral = 0, prevLevel = 0, prevDt = 0, has = false, lastInc = 0;
+    return {
+      calc: function (level, target, dt) {
+        var error = target - level;
+        var speed = (has && prevDt > 0) ? (level - prevLevel) / prevDt : 0;
+        prevLevel = level; prevDt = dt; has = true;
+        var newInt = clamp(integral + KI * error * dt, 0, MAXF);
+        var raw = KP * error + newInt - KD * speed;
+        var pushing = (raw > MAXF && error > 0) || (raw < 0 && error < 0);
+        if (pushing) { lastInc = 0; } else { lastInc = newInt - integral; integral = newInt; }
+        return clamp(raw, 0, MAXF);
+      },
+      actual: function (req, act) {
+        if (act < req - 1e-9 && lastInc > 0) { integral = clamp(integral - lastInc, 0, MAXF); lastInc = 0; }
+      }
+    };
+  }
+
+  function run(strategy, init, target, outflow, seconds) {
+    var level = init, dt = 1, elapsed = 0, absSum = 0, reach = -1, maxDev = 0, starts = 0, wasOn = false, total = 0;
+    var tol = CAP * 0.001;
+    var levels = [level], inflows = [0];
+    for (var i = 0; i < seconds; i++) {
+      var errBefore = target - level;
+      var req = clamp(strategy.calc(level, target, dt), 0, MAXF);
+      var room = CAP - level;
+      var allowed = Math.max(0, room * 60 / dt + outflow);
+      var act = Math.min(req, allowed);
+      strategy.actual(req, act);
+      level = clamp(level + (act - outflow) * dt / 60, 0, CAP);
+      if (CAP - level < 1e-9) level = CAP;
+      var err = target - level, ae = Math.abs(err);
+      elapsed += dt; absSum += ae * dt; total += act * dt / 60;
+      var on = act > 1e-9;
+      if (on && !wasOn) starts++;
+      wasOn = on;
+      var before = reach >= 0, crossed = errBefore * err < 0;
+      if (!before && (ae <= tol + 1e-9 || crossed)) reach = elapsed;
+      if (before) maxDev = Math.max(maxDev, ae);
+      levels.push(level); inflows.push(act);
+    }
+    return { levels: levels, inflows: inflows, mae: absSum / elapsed, reach: reach, maxDev: maxDev, starts: starts, total: total };
+  }
+
+  return { onOff: onOff, pid: pid, run: run, CAP: CAP, MAXF: MAXF };
+})();
+
+</script>
+<script>
+(function () {
+  /* ---------- 영상 칸: 파일이 있으면 보여 주고, 없으면 안내 칸을 둔다 ---------- */
+  document.querySelectorAll('.vbox').forEach(function (box) {
+    var yt = box.getAttribute('data-yt');
+    var v = box.querySelector('video');
+    if (yt) {
+      // 유튜브 영상: 개인정보 보호 도메인(youtube-nocookie)으로 삽입한다
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + yt + '?rel=0';
+      f.title = v ? v.getAttribute('aria-label') : 'video';
+      f.loading = 'lazy';
+      f.allow = 'accelerometer; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+      if (v) { v.remove(); }
+      box.appendChild(f);
+      box.classList.add('loaded');
+      return;
+    }
+    var src = box.getAttribute('data-video');
+    if (v && src) {
+      v.addEventListener('loadeddata', function () { box.classList.add('loaded'); });
+      v.addEventListener('error', function () { box.classList.remove('loaded'); });
+      v.src = src;
+    }
+  });
+
+  /* ---------- 체험 시뮬레이션 ---------- */
+  var TARGET = 700, INIT = 650, SECONDS = 1800;
+  var $ = function (id) { return document.getElementById(id); };
+  var slider = $('outflow'), outOut = $('outflowOut');
+  var data = null, raf = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var L = { x0: 48, x1: 740, y0: 30, y1: 262, vmin: 640, vmax: 720 };      // 수위 그래프 영역
+  var F = { x0: 48, x1: 740, y0: 28, y1: 98,  vmin: 0,   vmax: 60 };       // 유입량 그래프 영역
+  function sx(box, i) { return box.x0 + (box.x1 - box.x0) * i / SECONDS; }
+  function sy(box, v) { return box.y1 - (box.y1 - box.y0) * (v - box.vmin) / (box.vmax - box.vmin); }
+
+  function path(box, arr, n, step) {
+    var d = '';
+    for (var i = 0; i <= n; i += step) { d += (d ? 'L' : 'M') + sx(box, i).toFixed(1) + ' ' + sy(box, arr[i]).toFixed(1); }
+    if ((n % step) !== 0) { d += 'L' + sx(box, n).toFixed(1) + ' ' + sy(box, arr[n]).toFixed(1); }
+    return d;
+  }
+
+  function frame(box, ticksY) {
+    var s = '';
+    ticksY.forEach(function (t) {
+      var y = sy(box, t).toFixed(1);
+      s += '<line class="grid" x1="' + box.x0 + '" x2="' + box.x1 + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<text class="lbl" x="' + (box.x0 - 8) + '" y="' + (+y + 4) + '" text-anchor="end">' + t + '</text>';
+    });
+    for (var m = 0; m <= 30; m += 5) {
+      var x = sx(box, m * 60).toFixed(1);
+      s += '<line class="grid" x1="' + x + '" x2="' + x + '" y1="' + box.y0 + '" y2="' + box.y1 + '" style="opacity:.45"/>';
+      s += '<text class="lbl" x="' + x + '" y="' + (box.y1 + 16) + '" text-anchor="middle">' + m + '분</text>';
+    }
+    return s;
+  }
+
+  function draw(n) {
+    var lv = $('levelChart'), fl = $('flowChart');
+    var bandTop = sy(L, TARGET + 10).toFixed(1), bandH = (sy(L, TARGET - 10) - sy(L, TARGET + 10)).toFixed(1);
+    var s = '<rect x="' + L.x0 + '" y="' + bandTop + '" width="' + (L.x1 - L.x0) + '" height="' + bandH + '" fill="var(--soft)"/>';
+    s += frame(L, [640, 660, 680, 700, 720]);
+    s += '<line x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + sy(L, TARGET).toFixed(1) + '" y2="' + sy(L, TARGET).toFixed(1) + '" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    s += '<path d="' + path(L, data.on.levels, n, 2) + '" fill="none" stroke="var(--onoff)" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<path d="' + path(L, data.pid.levels, n, 2) + '" fill="none" stroke="var(--pid)" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<text class="lbl" x="' + L.x0 + '" y="14" text-anchor="start">수위 (L)</text>';
+    lv.innerHTML = s;
+
+    var t = '';
+    t += frame(F, [0, 30, 60]);
+    t += '<path d="' + path(F, data.on.inflows, n, 1) + '" fill="none" stroke="var(--onoff)" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/>';
+    t += '<path d="' + path(F, data.pid.inflows, n, 1) + '" fill="none" stroke="var(--pid)" stroke-width="2.2" stroke-linejoin="round"/>';
+    t += '<text class="lbl" x="' + F.x0 + '" y="14" text-anchor="start">펌프 유입량 (L/min)</text>';
+    fl.innerHTML = t;
+  }
+
+  function fmtReach(r) { return r < 0 ? '도달 못함' : r + '초'; }
+
+  function renderStats() {
+    var a = data.on, b = data.pid;
+    var rows = [
+      ['평균 절대 오차 (L)', a.mae.toFixed(2), b.mae.toFixed(2)],
+      ['목표 도달 시간', fmtReach(a.reach), fmtReach(b.reach)],
+      ['도달 후 최대 편차 (L)', a.maxDev.toFixed(2), b.maxDev.toFixed(2)],
+      ['펌프 켠 횟수', a.starts + '회', b.starts + '회'],
+      ['총 유입량 (L)', a.total.toFixed(0), b.total.toFixed(0)]
+    ];
+    var body = document.querySelector('#stats tbody');
+    body.innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('');
+    var ratio = b.mae > 0 ? (a.mae / b.mae) : 0;
+    var txt = '';
+    if (b.reach < 0) {
+      txt = '<div class="r-pid"><b>PID가 목표에 닿지 못했습니다</b>물 사용량이 펌프 능력에 가까워지면 PID는 출력 한계에 걸려 천천히 올라갑니다.</div>';
+    } else {
+      txt = '<div class="r-pid"><b>PID: 평균 오차 ' + b.mae.toFixed(2) + 'L, 펌프 ' + b.starts + '번 켬</b>ON/OFF의 평균 오차는 PID의 ' + (ratio >= 1 ? '약 ' + ratio.toFixed(1) + '배입니다.' : '비슷한 수준입니다.') + '</div>';
+    }
+    txt += '<div class="r-on"><b>ON/OFF: 평균 오차 ' + a.mae.toFixed(2) + 'L, 펌프 ' + a.starts + '번 켬</b>목표에 ' + fmtReach(a.reach) + ' 만에 닿지만, 이후에도 최대 ' + a.maxDev.toFixed(1) + 'L까지 벗어납니다.</div>';
+    $('read').innerHTML = txt;
+  }
+
+  function compute() {
+    var o = +slider.value;
+    outOut.textContent = o;
+    data = { on: WS.run(WS.onOff(), INIT, TARGET, o, SECONDS), pid: WS.run(WS.pid(), INIT, TARGET, o, SECONDS) };
+    $('p16').setAttribute('aria-pressed', o === 16 ? 'true' : 'false');
+    $('p39').setAttribute('aria-pressed', o === 39 ? 'true' : 'false');
+    renderStats();
+  }
+
+  function show() { cancelAnimationFrame(raf); draw(SECONDS); }
+
+  function play() {
+    cancelAnimationFrame(raf);
+    if (reduce) { draw(SECONDS); return; }
+    var start = null, dur = 5000;
+    function tick(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      draw(Math.max(2, Math.round(p * SECONDS)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener('input', function () { compute(); show(); });
+  $('p16').addEventListener('click', function () { slider.value = 16; compute(); play(); });
+  $('p39').addEventListener('click', function () { slider.value = 39; compute(); play(); });
+  $('replay').addEventListener('click', play);
+
+  compute();
+  show();   // 처음 화면은 완성된 그래프로 시작한다
+})();
+</script>
+
+</body></html>

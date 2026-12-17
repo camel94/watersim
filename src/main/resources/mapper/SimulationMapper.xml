@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.SimulationMapper">
+
+    <!-- 시작 기록. useGeneratedKeys : 자동으로 만들어진 simulation_id 를 simulationId 변수에 채워 준다 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="simulationId">
+        insert into simulation (tank_id, member_id, tank_name, status, started_at, capacity, initial_level, target_level)
+        values (#{tankId}, #{memberId}, #{tankName}, #{status}, #{startedAt}, #{capacity}, #{initialLevel}, #{targetLevel})
+    </insert>
+
+    <!-- 종료 결과. status = 'RUNNING' 조건 덕분에 이미 종료된 기록을 다시 덮어쓰지 않는다 -->
+    <update id="finish">
+        update simulation
+        set status = #{status},
+        ended_at = #{endedAt},
+        elapsed_sec = #{elapsedSec},
+        onoff_final_level = #{onoffFinalLevel},
+        pid_final_level = #{pidFinalLevel},
+        onoff_mae = #{onoffMae},
+        onoff_reach_sec = #{onoffReachSec,jdbcType=DOUBLE},
+        onoff_max_dev = #{onoffMaxDev},
+        onoff_pump_starts = #{onoffPumpStarts},
+        onoff_total_inflow = #{onoffTotalInflow},
+        pid_mae = #{pidMae},
+        pid_reach_sec = #{pidReachSec,jdbcType=DOUBLE},
+        pid_max_dev = #{pidMaxDev},
+        pid_pump_starts = #{pidPumpStarts},
+        pid_total_inflow = #{pidTotalInflow}
+        where simulation_id = #{simulationId}
+        and status = 'RUNNING'
+    </update>
+
+    <!-- 서버 시작 때: 종료되지 못한 채 남아 있는 RUNNING 기록을 ABORTED 로 바꾼다 -->
+    <update id="abortAllRunning">
+        update simulation
+        set status = 'ABORTED',
+        ended_at = now()
+        where status = 'RUNNING'
+    </update>
+
+</mapper>

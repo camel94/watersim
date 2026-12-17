@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{sim.list.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('simulations')}"></nav>
+
+<main class="container py-4">
+    <div class="mb-3">
+        <h1 class="h4 mb-1" th:text="#{sim.list.title}">시뮬레이션 이력</h1>
+        <span class="text-secondary">
+            <span th:text="#{sim.list.summary(${page.totalCount()}, ${page.size()})}">전체 0건 · 최근 것부터 10건씩 보여 줍니다.</span>
+            <span th:text="#{sim.list.hint}">줄을 누르면 그래프와 비교 결과를 볼 수 있습니다.</span>
+        </span>
+    </div>
+
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">오류가 발생했습니다.</div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th rowspan="2" th:text="#{tank.col.no}">번호</th>
+                    <th rowspan="2" th:text="#{sim.col.tank}">물탱크</th>
+                    <th rowspan="2" th:text="#{sim.col.startedAt}">시작 시각</th>
+                    <th rowspan="2" class="text-end" th:text="#{sim.col.elapsed}">진행 시간</th>
+                    <th rowspan="2" th:text="#{tank.col.status}">상태</th>
+                    <th colspan="2" class="text-center border-start" th:text="#{sim.col.mae}">평균 절대 오차 (L)</th>
+                    <th colspan="2" class="text-center border-start" th:text="#{metric.pumpStarts}">펌프 가동 횟수</th>
+                </tr>
+                <tr>
+                    <th class="text-end border-start">ON/OFF</th>
+                    <th class="text-end">PID</th>
+                    <th class="text-end border-start">ON/OFF</th>
+                    <th class="text-end">PID</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- data-href : 이 줄을 누르면 이동할 주소. 맨 아래 스크립트가 읽어서 줄 전체를 클릭 가능하게 만든다 -->
+                <!-- 번호 = 앞 페이지들에 있는 개수(page.startIndex()) + 이 페이지에서의 순서(stat.count).
+                     그래서 2페이지의 첫 줄은 11번이 된다. 최근 이력이 1번이다.
+                     DB 의 이력 번호(simulationId)는 화면에 보이지 않게 하고, 주소(링크)에만 쓴다 -->
+                <tr th:each="s, stat : ${page.items()}" class="sim-row" style="cursor: pointer;"
+                    th:attr="data-href=@{/simulations/{id}(id=${s.simulationId})}">
+                    <td><a th:href="@{/simulations/{id}(id=${s.simulationId})}" th:text="${page.startIndex() + stat.count}">1</a></td>
+                    <td th:text="${s.tankName}">가정용 물탱크</td>
+                    <td th:text="${#temporals.format(s.startedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-12-16 23:00:00</td>
+                    <td class="text-end" th:text="${s.elapsedSec != null} ? #{time.minSec(${s.elapsedMinutes}, ${s.elapsedRest})} : '-'">3분 05초</td>
+                    <td>
+                        <span th:if="${s.status == 'STOPPED'}" class="badge bg-success" th:text="#{sim.status.stopped}">종료</span>
+                        <span th:if="${s.status == 'RUNNING'}" class="badge bg-primary" th:text="#{sim.status.running}">실행 중</span>
+                        <span th:if="${s.status == 'ABORTED'}" class="badge bg-secondary" th:text="#{sim.status.aborted}">중단됨</span>
+                    </td>
+                    <td class="text-end border-start" th:text="${s.onoffMae != null ? #numbers.formatDecimal(s.onoffMae, 1, 'COMMA', 2, 'POINT') : '-'}">5.87</td>
+                    <td class="text-end" th:text="${s.pidMae != null ? #numbers.formatDecimal(s.pidMae, 1, 'COMMA', 2, 'POINT') : '-'}">0.97</td>
+                    <td class="text-end border-start" th:text="${s.onoffPumpStarts != null ? s.onoffPumpStarts : '-'}">17</td>
+                    <td class="text-end" th:text="${s.pidPumpStarts != null ? s.pidPumpStarts : '-'}">1</td>
+                </tr>
+                <tr th:if="${page.items().isEmpty()}">
+                    <td colspan="9" class="text-center text-secondary py-5" th:text="#{sim.list.empty}">
+                        아직 시뮬레이션 이력이 없습니다. 물탱크 상세 화면에서 시작하고 종료하면 여기에 쌓입니다.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 페이지 이동: 페이지가 2개 이상일 때만 보인다.
+         disabled : 이전/다음이 없을 때 누를 수 없게 흐리게 보인다. 링크의 page 값은 서버가 범위를 맞춰 주지만, 눌리지 않도록 한 번 더 막는다 -->
+    <nav th:if="${page.totalPages() > 1}" class="mt-3" th:aria-label="#{sim.list.pageNavAria}">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item" th:classappend="${!page.hasPrev()} ? 'disabled'">
+                <a class="page-link" th:href="@{/simulations(page=${page.hasPrev() ? page.number() - 1 : 1})}" th:text="#{common.prev}">이전</a>
+            </li>
+            <li class="page-item" th:each="n : ${page.pageNumbers()}" th:classappend="${n == page.number()} ? 'active'">
+                <a class="page-link" th:href="@{/simulations(page=${n})}" th:text="${n}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${!page.hasNext()} ? 'disabled'">
+                <a class="page-link" th:href="@{/simulations(page=${page.hasNext() ? page.number() + 1 : page.number()})}" th:text="#{common.next}">다음</a>
+            </li>
+        </ul>
+        <div class="text-center text-secondary small mt-2">
+            <span th:text="#{sim.list.pageOf(${page.number()}, ${page.totalPages()})}">1 / 1 페이지</span>
+        </div>
+    </nav>
+</main>
+
+<script>
+    // 이력 줄 어디를 눌러도 상세 화면으로 이동한다 (번호 링크를 직접 누른 경우는 원래 동작을 그대로 둔다)
+    document.querySelectorAll('tr.sim-row').forEach(function (row) {
+        row.addEventListener('click', function (event) {
+            if (event.target.closest('a, button')) {
+                return; // 링크 자신의 동작에 맡긴다 (새 탭에서 열기 등도 그대로 된다)
+            }
+            if (window.getSelection().toString() !== '') {
+                return; // 글자를 드래그해서 선택하는 중이면 이동하지 않는다
+            }
+            if (event.ctrlKey || event.metaKey) {
+                window.open(row.dataset.href, '_blank'); // Ctrl(Mac 은 Cmd) + 클릭: 새 탭
+            } else {
+                window.location.href = row.dataset.href;
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{login.title})}"></head>
+<body class="bg-light">
+<main class="container" style="max-width: 420px;">
+    <div class="d-flex justify-content-end mt-3"><div th:replace="~{fragments/layout :: langSwitch('btn-outline-secondary')}"></div></div>
+    <h1 class="h4 text-center mt-4 mb-4" th:text="#{app.name}">수위 제어 시뮬레이터</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3" th:text="#{login.heading}">로그인</h2>
+
+            <!-- 주소 뒤에 ?error 가 붙어 있으면(로그인 실패) 이 알림을 보여준다 -->
+            <div class="alert alert-danger" th:if="${param.error}" th:text="#{login.error}">
+                아이디 또는 비밀번호가 올바르지 않거나, 비활성화된 계정입니다.
+            </div>
+            <!-- ?logout : 로그아웃 직후 -->
+            <div class="alert alert-info" th:if="${param.logout}" th:text="#{login.logout}">로그아웃 되었습니다.</div>
+            <!-- ?signup : 회원가입 직후 -->
+            <div class="alert alert-success" th:if="${param.signup}" th:text="#{login.signupDone}">회원가입이 완료되었습니다. 로그인해 주세요.</div>
+
+            <!-- 로그인 처리(POST /login)는 Spring Security 가 자동으로 해준다.
+                 input 의 name 이 SecurityConfig 에서 정한 이름(userId, password)과 같아야 한다 -->
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="userId" class="form-label" th:text="#{login.userId}">아이디</label>
+                    <input type="text" class="form-control" id="userId" name="userId" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label" th:text="#{login.password}">비밀번호</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" th:text="#{login.submit}">로그인</button>
+            </form>
+        </div>
+    </div>
+    <p class="text-center mt-3"><span th:text="#{login.noAccount}">계정이 없으신가요?</span> <a th:href="@{/signup}" th:text="#{login.toSignup}">회원가입</a></p>
+</main>
+</body>
+</html>

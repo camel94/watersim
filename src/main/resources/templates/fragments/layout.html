@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 모든 화면에서 같이 쓰는 공통 조각(fragment) 모음
+     문구는 messages.properties(한국어) / messages_ja.properties(일본어)에서 #{키} 로 가져온다 -->
+
+<!-- 언어 전환 버튼. 사용법 -> langSwitch('btn-outline-light') (어두운 메뉴바용) 또는 langSwitch('btn-outline-secondary')
+     href="?lang=ja" : 현재 화면 주소에 lang 값만 붙여 다시 열면, WebConfig 의 인터셉터가 언어를 바꾸고 쿠키에 저장한다
+     #locale.language : 지금 선택된 언어 코드(ko / ja). 같은 언어 버튼에 active(눌린 모양)를 붙인다 -->
+<div th:fragment="langSwitch(btnClass)" class="btn-group btn-group-sm" role="group" th:aria-label="#{lang.label}">
+    <a href="?lang=ko" class="btn" th:classappend="${btnClass + (#locale.language == 'ko' ? ' active' : '')}" lang="ko">한국어</a>
+    <a href="?lang=ja" class="btn" th:classappend="${btnClass + (#locale.language == 'ja' ? ' active' : '')}" lang="ja">日本語</a>
+</div>
+
+<!-- 공통 head : 제목과 Bootstrap 5 CSS 를 불러온다. 사용법 -> head('페이지 제목') -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 보안 토큰(CSRF)을 JavaScript 가 읽을 수 있게 meta 태그로 넣어 둔다.
+         POST 요청을 fetch 로 보낼 때 이 토큰을 헤더에 같이 보내야 서버가 받아 준다 (안 보내면 403)
+         th:if : 토큰이 없는 화면에서는 이 태그를 만들지 않는다 -->
+    <meta th:if="${_csrf}" name="_csrf" th:content="${_csrf.token}">
+    <meta th:if="${_csrf}" name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${title} + ' - ' + #{app.name}">제목</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+<!-- 관리자 화면 상단 메뉴바. 사용법 -> adminNavbar('members') -->
+<nav th:fragment="adminNavbar(active)" class="navbar navbar-expand navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/admin/members}"><span th:text="#{app.name}">수위 제어 시뮬레이터</span> <span class="badge bg-warning text-dark" th:text="#{nav.admin.badge}">관리자</span></a>
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${active == 'members'} ? 'active'"
+                   th:href="@{/admin/members}" th:text="#{nav.admin.members}">회원 관리</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${active == 'simulations'} ? 'active'"
+                   th:href="@{/admin/simulations}" th:text="#{nav.admin.simulations}">시뮬레이션 현황</a>
+            </li>
+        </ul>
+        <!-- 로그아웃은 POST 방식으로 보내야 한다.
+             th:action 을 쓰면 보안 토큰(CSRF)이 자동으로 같이 전송된다 -->
+        <div th:replace="~{fragments/layout :: langSwitch('btn-outline-light')}"></div>
+        <form th:action="@{/logout}" method="post" class="d-flex ms-2">
+            <button type="submit" class="btn btn-outline-light btn-sm" th:text="#{nav.logout}">로그아웃</button>
+        </form>
+    </div>
+</nav>
+
+<!-- 일반 사용자 화면 상단 메뉴바. 사용법 -> userNavbar('tanks') 또는 userNavbar('simulations')
+     active : 지금 보고 있는 메뉴. 같은 이름의 메뉴에 active 가 붙어 글자색이 달라진다 (관리자 메뉴바와 같은 방식) -->
+<nav th:fragment="userNavbar(active)" class="navbar navbar-expand navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}" th:text="#{app.name}">수위 제어 시뮬레이터</a>
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${active == 'tanks'} ? 'active'"
+                   th:href="@{/tanks}" th:text="#{nav.tanks}">내 물탱크</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${active == 'simulations'} ? 'active'"
+                   th:href="@{/simulations}" th:text="#{nav.simulations}">시뮬레이션 이력</a>
+            </li>
+        </ul>
+        <div th:replace="~{fragments/layout :: langSwitch('btn-outline-light')}"></div>
+        <form th:action="@{/logout}" method="post" class="d-flex ms-2">
+            <button type="submit" class="btn btn-outline-light btn-sm" th:text="#{nav.logout}">로그아웃</button>
+        </form>
+    </div>
+</nav>
+
+<!-- JavaScript 가 화면에 그리는 문구(실행 중, 오류 메시지, 그래프 이름 등)를 선택한 언어로 바꾸기 위한 조각
+     th:inline="javascript" : /*[[#{키}]]*/ 자리를 선택한 언어의 문구(안전하게 따옴표 처리됨)로 바꿔 준다
+     브라우저가 아니라 서버가 문구를 채워 보내므로, 언어를 바꿀 때 JavaScript 파일은 그대로다.
+     JS 파일은 window.I18N 에서 꺼내 쓰고, 없으면 파일 안의 한국어 기본값을 쓴다 -->
+<th:block th:fragment="i18nScript"><script th:inline="javascript">
+    window.I18N = {
+        'err.noServer': /*[[#{js.err.noServer}]]*/ '서버에 연결할 수 없습니다.',
+        'err.loginRequired': /*[[#{js.err.loginRequired}]]*/ '로그인이 필요합니다.',
+        'err.csrf': /*[[#{js.err.csrf}]]*/ '보안 토큰이 만료되었습니다. 페이지를 새로고침해 주세요.',
+        'err.requestFailed': /*[[#{js.err.requestFailed}]]*/ '요청을 처리하지 못했습니다. ({0})',
+        'running': /*[[#{js.running}]]*/ '실행 중',
+        'stopped': /*[[#{js.stopped}]]*/ '정지',
+        'pid.active': /*[[#{js.pid.active}]]*/ '조절 중',
+        'pid.idle': /*[[#{js.pid.idle}]]*/ '정지 (유입 0)',
+        'reach.none': /*[[#{js.reach.none}]]*/ '아직 닿지 않음',
+        'target.invalid': /*[[#{js.target.invalid}]]*/ '목표 수위는 0 ~ {0} 사이의 정수로 입력해 주세요.',
+        'chart.onoffLevel': /*[[#{js.chart.onoffLevel}]]*/ 'ON/OFF 수위',
+        'chart.pidLevel': /*[[#{js.chart.pidLevel}]]*/ 'PID 수위',
+        'chart.targetLevel': /*[[#{js.chart.targetLevel}]]*/ '목표 수위',
+        'chart.onoffInflow': /*[[#{js.chart.onoffInflow}]]*/ 'ON/OFF 유입량',
+        'chart.pidInflow': /*[[#{js.chart.pidInflow}]]*/ 'PID 유입량',
+        'chart.outflow': /*[[#{js.chart.outflow}]]*/ '유출량',
+        'chart.levelAxis': /*[[#{js.chart.levelAxis}]]*/ '수위 (L)',
+        'chart.flowAxis': /*[[#{js.chart.flowAxis}]]*/ '유량 (L/min)',
+        'chart.timeAxis': /*[[#{js.chart.timeAxis}]]*/ '경과 시간 (초)',
+        'live.ended': /*[[#{js.live.ended}]]*/ '시뮬레이션이 종료되었습니다. 다시 시작하면 그래프가 새로 시작됩니다.',
+        'live.running': /*[[#{js.live.running}]]*/ '실행 중 - 1초마다 갱신됩니다.',
+        'hist.loadFail': /*[[#{js.hist.loadFail}]]*/ '그래프 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        'hist.noData': /*[[#{js.hist.noData}]]*/ '저장된 상태 기록이 없어 그래프를 그릴 수 없습니다.',
+        'event.on': /*[[#{js.event.on}]]*/ '켬',
+        'event.off': /*[[#{js.event.off}]]*/ '끔',
+        'time.minSec': /*[[#{js.time.minSec}]]*/ '{0}분 {1}초',
+        'speed.badge': /*[[#{js.speed.badge}]]*/ '×{0} 배속',
+        'outlet.shower': /*[[#{js.outlet.shower}]]*/ '샤워',
+        'outlet.dishes': /*[[#{js.outlet.dishes}]]*/ '설거지',
+        'outlet.carwash': /*[[#{js.outlet.carwash}]]*/ '세차',
+        'outlet.laundry': /*[[#{js.outlet.laundry}]]*/ '세탁기'
+    };
+</script></th:block>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{tank.edit.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('tanks')}"></nav>
+
+<main class="container py-4" style="max-width: 560px;">
+    <h1 class="h4 mb-3" th:text="#{tank.edit.title}">물탱크 수정</h1>
+
+    <div class="card">
+        <div class="card-body p-4">
+            <!-- 등록 화면(form.html)과 거의 같고, 보내는 주소만 다르다.
+                 @{/tanks/{id}/edit(id=${tankId})} : {id} 자리에 수정할 물탱크 번호가 들어간다
+                 th:field 는 Controller 가 미리 채워서 보내 준 기존 값을 입력칸에 자동으로 넣어 준다 -->
+            <form th:action="@{/tanks/{id}/edit(id=${tankId})}" th:object="${tankForm}" method="post" novalidate>
+
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">오류</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label" th:text="#{tank.form.name}">물탱크 이름</label>
+                    <input type="text" class="form-control" th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{name}">이름 오류</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="capacity" class="form-label" th:text="#{tank.col.capacity}">용량</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{capacity}"
+                               th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid'" min="500" max="2000">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{capacity}">용량 오류</div>
+                    </div>
+                    <div class="form-text" th:text="#{tank.edit.capacity.help}">500L ~ 2,000L 범위에서 입력하세요 (권장 800L ~ 1,500L).</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="initialLevel" class="form-label" th:text="#{tank.col.initialLevel}">초기 수위</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{initialLevel}"
+                               th:classappend="${#fields.hasErrors('initialLevel')} ? 'is-invalid'" min="0">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{initialLevel}">초기 수위 오류</div>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="targetLevel" class="form-label" th:text="#{tank.col.targetLevel}">목표 수위</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{targetLevel}"
+                               th:classappend="${#fields.hasErrors('targetLevel')} ? 'is-invalid'" min="0">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{targetLevel}">목표 수위 오류</div>
+                    </div>
+                </div>
+
+                <!-- 시뮬레이션 기능을 만든 뒤에 적용될 규칙을 미리 알려 둔다 -->
+                <div class="form-text mb-4" th:text="#{tank.edit.runningNote}">
+                    시뮬레이션이 실행 중일 때는 용량과 초기 수위를 수정할 수 없습니다.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill" th:text="#{common.edit}">수정</button>
+                    <a th:href="@{/tanks/{id}(id=${tankId})}" class="btn btn-outline-secondary flex-fill" th:text="#{common.cancel}">취소</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

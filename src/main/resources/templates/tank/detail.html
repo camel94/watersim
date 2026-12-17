@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{tank.detail.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('tanks')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" th:text="${tank.name}">가정용 물탱크</h1>
+        <div class="d-flex gap-2">
+            <a th:href="@{/tanks/{id}/edit(id=${tank.tankId})}" class="btn btn-outline-primary btn-sm" th:text="#{common.edit}">수정</a>
+            <!-- 삭제는 데이터를 바꾸는 요청이므로 링크(GET)가 아니라 form(POST)으로 보낸다.
+                 onclick 의 confirm : 확인창에서 [취소]를 누르면 false 가 되어 전송되지 않는다 -->
+            <form th:action="@{/tanks/{id}/delete(id=${tank.tankId})}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        th:attr="data-confirm=#{tank.detail.confirmDelete(${tank.name})}"
+                        onclick="return confirm(this.dataset.confirm)" th:text="#{common.delete}">삭제</button>
+            </form>
+            <a th:href="@{/tanks}" class="btn btn-outline-secondary btn-sm" th:text="#{common.toList}">목록으로</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}">처리되었습니다.</div>
+    <!-- 시뮬레이션 실행 중에 수정/삭제를 시도했을 때 등, 다른 화면에서 돌려보낸 오류 메시지 -->
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">오류가 발생했습니다.</div>
+
+    <div class="row g-3">
+        <!-- 왼쪽: 물탱크 설정 (DB 에 저장된 값) -->
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" th:text="#{tank.detail.settings}">물탱크 설정</h2>
+                    <div class="d-flex justify-content-between py-1">
+                        <span th:text="#{tank.col.capacity}">용량</span>
+                        <strong th:text="${#numbers.formatInteger(tank.capacity, 0, 'COMMA')} + ' L'">1,000 L</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span th:text="#{tank.col.initialLevel}">초기 수위</span>
+                        <strong th:text="${#numbers.formatInteger(tank.initialLevel, 0, 'COMMA')} + ' L'">500 L</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span th:text="#{tank.detail.targetSet}">목표 수위 (설정)</span>
+                        <strong th:text="${#numbers.formatInteger(tank.targetLevel, 0, 'COMMA')} + ' L'">700 L</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span th:text="#{tank.col.createdAt}">등록일</span>
+                        <span th:text="${#temporals.format(tank.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-27 09:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 오른쪽: 시뮬레이션 제어
+             id="sim-root" 와 data-tank-id : simulation.js 가 이 값으로 어느 물탱크의 API 를 호출할지 안다
+             th:attr : html 속성(data-tank-id)에 서버의 값을 넣는다 -->
+        <div class="col-lg-8" id="sim-root" th:attr="data-tank-id=${tank.tankId}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-sm-5">
+                            <div class="small text-secondary" th:text="#{sim.elapsed}">경과 시간</div>
+                            <div id="sim-elapsed" class="display-6" style="font-variant-numeric: tabular-nums;">00:00</div>
+                            <span id="sim-status" class="badge bg-secondary" th:text="#{sim.state.stopped}">정지</span>
+                        </div>
+                        <div class="col-sm-7">
+                            <div class="d-flex gap-2 mb-2">
+                                <button id="sim-start" type="button" class="btn btn-success flex-fill" disabled>START</button>
+                                <button id="sim-stop" type="button" class="btn btn-danger flex-fill" disabled>STOP</button>
+                            </div>
+                            <!-- 시연 배속: 시작할 때만 고를 수 있다 (실행 중에는 simulation.js 가 잠근다) -->
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
+                                <label for="sim-speed" class="text-secondary" th:text="#{sim.speed.label}">시연 배속</label>
+                                <select id="sim-speed" class="form-select form-select-sm w-auto">
+                                    <option value="1">×1</option>
+                                    <option value="5">×5</option>
+                                    <option value="10">×10</option>
+                                    <option value="30">×30</option>
+                                </select>
+                                <span class="text-secondary" th:text="#{sim.speed.hint}">시작할 때만 고를 수 있습니다.</span>
+                            </div>
+                            <div class="small text-secondary">
+                                <span th:text="#{sim.totalOutflow}">총 유출량</span> <strong id="sim-outflow">0.0</strong> L/min
+                                · <span th:text="#{tank.col.targetLevel}">목표 수위</span> <strong id="sim-target">-</strong> L
+                                · <span th:text="#{sim.pumpMax}">펌프 최대</span> <strong id="sim-pump">-</strong> L/min
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 수도 버튼: simulation.js 가 수도마다 버튼을 만들어 넣는다.
+                         누르면 켜짐/꺼짐이 바뀐다 (실행 중에만 눌러진다) -->
+                    <div class="mt-3">
+                        <div class="small text-secondary mb-1" th:text="#{sim.outlets.hint}">수도 (실행 중에 눌러서 켜고 끌 수 있습니다)</div>
+                        <div id="sim-outlets" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- 목표 수위 변경. 서버로 직접 전송하는 form 이 아니라, simulation.js 가 submit 을 가로채서 fetch 로 보낸다
+                         novalidate : 브라우저 기본 검사 말풍선 대신 simulation.js 가 메시지를 보여 준다 -->
+                    <form id="sim-target-form" class="mt-3" novalidate>
+                        <label for="sim-target-input" class="form-label small text-secondary mb-1" th:text="#{sim.targetChange}">목표 수위 변경 (실행 중에만)</label>
+                        <div class="input-group input-group-sm" style="max-width: 320px;">
+                            <input id="sim-target-input" type="number" class="form-control" min="0" step="1" inputmode="numeric" disabled>
+                            <span class="input-group-text">L</span>
+                            <button id="sim-target-apply" type="submit" class="btn btn-outline-primary" disabled th:text="#{sim.apply}">적용</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 요청이 실패했을 때 메시지를 보여 주는 곳 (평소에는 d-none 으로 숨겨 둔다)
+         alert-dismissible : 오른쪽에 X 버튼 자리를 만든다. 닫기 동작은 simulation.js 가 처리한다 -->
+    <div id="sim-error" class="alert alert-danger alert-dismissible mt-3 d-none" role="alert">
+        <span id="sim-error-text"></span>
+        <button id="sim-error-close" type="button" class="btn-close" th:aria-label="#{common.close}"></button>
+    </div>
+
+    <!-- ON/OFF 와 PID 비교 -->
+    <div class="row g-3 mt-0">
+        <div class="col-md-6">
+            <div class="card" style="border-top: 4px solid #b35900;">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" th:text="#{sim.onoff.title}">ON/OFF 제어</h2>
+                    <div class="progress mb-3" role="progressbar" th:aria-label="#{sim.onoff.levelAria}">
+                        <div id="onoff-bar" class="progress-bar" style="width: 0%; background-color: #b35900;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.currentLevel}">현재 수위</span><strong><span id="onoff-level">-</span> L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.targetError}">목표 수위 오차</span><strong><span id="onoff-error">-</span> L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.currentInflow}">현재 유입량</span><strong><span id="onoff-inflow">-</span> L/min</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.pumpState}">펌프 상태</span><strong id="onoff-pump">-</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.limits}">하한 ~ 상한</span><span><span id="onoff-limits">-</span> L</span></div>
+                    <hr class="my-2">
+                    <div class="small text-secondary mb-1" th:text="#{sim.metrics.title}">성능 지표</div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.mae}">평균 절대 오차 (MAE)</span><strong><span><span id="onoff-mae">-</span> L</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.reach}">목표 수위 도달 시간</span><strong><span id="onoff-reach">-</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.maxDev}">도달 후 최대 편차</span><strong><span><span id="onoff-maxdev">-</span> L</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.pumpStarts}">펌프 가동 횟수</span><strong><span><span id="onoff-starts">-</span> <span th:text="#{unit.times}">회</span></span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.totalInflow}">총 유입량</span><strong><span><span id="onoff-total">-</span> L</span></strong></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card" style="border-top: 4px solid #0a58ca;">
+                <div class="card-body">
+                    <h2 class="h6 mb-3" th:text="#{sim.pid.title}">PID 제어</h2>
+                    <div class="progress mb-3" role="progressbar" th:aria-label="#{sim.pid.levelAria}">
+                        <div id="pid-bar" class="progress-bar" style="width: 0%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.currentLevel}">현재 수위</span><strong><span id="pid-level">-</span> L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.targetError}">목표 수위 오차</span><strong><span id="pid-error">-</span> L</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.currentInflow}">현재 유입량</span><strong><span id="pid-inflow">-</span> L/min</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{sim.pidState}">유량 조절 상태</span><strong id="pid-state">-</strong></div>
+                    <hr class="my-2">
+                    <div class="small text-secondary mb-1" th:text="#{sim.metrics.title}">성능 지표</div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.mae}">평균 절대 오차 (MAE)</span><strong><span><span id="pid-mae">-</span> L</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.reach}">목표 수위 도달 시간</span><strong><span id="pid-reach">-</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.maxDev}">도달 후 최대 편차</span><strong><span><span id="pid-maxdev">-</span> L</span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.pumpStarts}">펌프 가동 횟수</span><strong><span><span id="pid-starts">-</span> <span th:text="#{unit.times}">회</span></span></strong></div>
+                    <div class="d-flex justify-content-between py-1"><span th:text="#{metric.totalInflow}">총 유입량</span><strong><span><span id="pid-total">-</span> L</span></strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 실시간 그래프: simulation-live-chart.js 가 1초마다 점을 추가한다 -->
+    <div class="card mt-3" id="live-chart-area" th:attr="data-tank-id=${tank.tankId}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="h6" th:text="#{sim.live.levelTitle}">실시간 수위 (L)</h2>
+                <span id="live-chart-note" class="small text-secondary" th:text="#{sim.live.note}">시뮬레이션을 시작하면 그래프가 그려집니다.</span>
+            </div>
+            <div style="position: relative; height: 300px;"><canvas id="live-level-chart"></canvas></div>
+            <h2 class="h6 mt-3" th:text="#{sim.live.flowTitle}">실시간 유입량과 유출량 (L/min)</h2>
+            <div style="position: relative; height: 240px;"><canvas id="live-inflow-chart"></canvas></div>
+        </div>
+    </div>
+</main>
+
+<!-- 시뮬레이션 화면 스크립트. 화면(html)이 모두 그려진 뒤에 실행되도록 맨 아래에 둔다
+     @{/js/simulation.js} : src/main/resources/static/js/simulation.js 파일의 주소 -->
+<script th:replace="~{fragments/layout :: i18nScript}"></script>
+<script th:src="@{/js/simulation.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/simulation-live-chart.js}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>요구사항 설계서 - WaterSim</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="doc.css">
+</head><body><div class="wrap">
+<a class="back" href="../index.html">← 프로젝트 소개로</a>
+<p class="eyebrow">설계서 01 · WaterSim</p>
+<h1>요구사항 설계서</h1>
+<p class="meta">기능 요구사항, 업무 규칙, 비기능 요구사항</p>
+
+<h2>기능 요구사항</h2>
+<div class="tw"><table>
+<thead><tr><th>영역</th><th>요구사항</th></tr></thead><tbody>
+<tr><td>회원</td><td>회원가입(아이디 중복 검사, 비밀번호 확인) · 로그인/로그아웃 · 비활성화된 회원은 로그인 불가</td></tr>
+<tr><td>물탱크</td><td>등록 · 목록 · 상세 · 수정 · 삭제 · 등록 시 기본 수도 4개 자동 생성</td></tr>
+<tr><td>시뮬레이션</td><td>시작 · 정지 · 수도 켜기/끄기 · 목표 수위 변경 · ON/OFF와 PID를 같은 조건으로 동시에 실행 · 1초마다 상태 갱신</td></tr>
+<tr><td>실시간 화면</td><td>수위, 펌프 유입량, 성능 지표 표시 · 실시간 그래프</td></tr>
+<tr><td>이력</td><td>종료 시 지표와 5초 간격 기록 저장 · 이력 목록(10건씩) · 이력 상세(지표 비교표, 그래프, 수도 사용 기록)</td></tr>
+<tr><td>관리자</td><td>회원 목록 · 비활성화/활성화 · 실행 중 시뮬레이션 목록과 통계 · 강제 종료</td></tr>
+<tr><td>다국어</td><td>한국어/日本語 전환 (화면, 검증 메시지, 오류 응답, JavaScript 문구)</td></tr>
+</tbody></table></div>
+
+<h2>업무 규칙</h2>
+<ul class="rules">
+<li>아이디는 영문/숫자 4~20자, 비밀번호는 4~20자, 이름은 20자 이하.</li>
+<li>물탱크 용량은 500~2000L. 초기 수위와 목표 수위는 0 이상, 용량 이하.</li>
+<li>한 회원이 만들 수 있는 물탱크는 최대 3개.</li>
+<li>실행 중인 물탱크는 수정과 삭제를 할 수 없다.</li>
+<li>같은 물탱크는 동시에 두 번 실행할 수 없다 (이미 실행 중이면 409).</li>
+<li>비활성화된 회원은 새 시뮬레이션을 시작할 수 없다.</li>
+<li>회원을 비활성화하면 그 회원의 실행 중 시뮬레이션을 먼저 멈추고 이력을 저장한다.</li>
+<li>관리자는 자기 자신을 비활성화할 수 없다.</li>
+<li>다른 회원의 물탱크와 이력은 "없는 것"과 같은 404로 응답한다.</li>
+<li>목표 수위는 0~용량 범위에서만 바꿀 수 있다. 두 제어 방식에 똑같이 적용한다.</li>
+<li>서버가 꺼져 끝나지 못한 이력(RUNNING)은 다음 기동 때 ABORTED로 정리한다.</li>
+</ul>
+
+<h2>비기능 요구사항</h2>
+<div class="grid2">
+<div class="box"><b>성능</b>실행 중 상태는 메모리에서 처리하고, 종료 시 한 번에 저장해 DB 부담을 줄인다.</div>
+<div class="box"><b>보안</b>BCrypt 암호화, CSRF 토큰, URL별 권한, 쿼리 단계 소유자 확인.</div>
+<div class="box"><b>품질</b>제어 로직, 규칙, 실시간 처리를 JUnit 130여 개로 검증.</div>
+<div class="box"><b>제약</b>실행 상태가 서버 메모리에 있으므로 서버 1대 구성을 전제로 한다.</div>
+</div>
+</div></body></html>

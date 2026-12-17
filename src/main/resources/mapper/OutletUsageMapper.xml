@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.OutletUsageMapper">
+
+    <insert id="insertAll">
+        insert into outlet_usage_history (simulation_id, outlet_id, outlet_name, action, elapsed_sec)
+        values
+        <foreach collection="list" item="e" separator=",">
+            (#{simulationId}, #{e.outletId}, #{e.outletName}, #{e.action}, #{e.elapsedSec})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.watersim.mapper.AdminSimulationMapper">
+
+    <!-- 번호 목록에 해당하는 시뮬레이션 + 회원 (join).
+         foreach : 번호들을 (1, 2, 3) 모양으로 만들어 준다. 목록이 비면 SQL 이 깨지므로 Service 가 빈 목록은 보내지 않는다 -->
+    <select id="findRowsByIds" resultType="com.watersim.dto.AdminSimulationRowDTO">
+        select s.simulation_id, s.tank_name, s.member_id, s.started_at,
+        m.user_id, m.name as member_name
+        from simulation s
+        join member m on m.member_id = s.member_id
+        where s.simulation_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 통계. sum(조건) 은 조건이 참인 행의 개수가 된다 (MySQL 에서 참은 1, 거짓은 0).
+         행이 없으면 sum 이 null 이 되므로 coalesce 로 0 으로 바꾼다. avg 는 null 이면 null 로 둔다 -->
+    <select id="selectStats" resultType="com.watersim.dto.SimulationStatsDTO">
+        select count(*)                                                  as total_count,
+        coalesce(sum(status = 'STOPPED'), 0)                      as stopped_count,
+        coalesce(sum(status = 'ABORTED'), 0)                      as aborted_count,
+        coalesce(sum(date(started_at) = curdate()), 0)            as today_count,
+        avg(onoff_mae)                                            as avg_onoff_mae,
+        avg(pid_mae)                                              as avg_pid_mae,
+        avg(onoff_pump_starts)                                    as avg_onoff_pump_starts,
+        avg(pid_pump_starts)                                      as avg_pid_pump_starts,
+        coalesce(sum(onoff_mae is not null and pid_mae is not null), 0)               as comparable_count,
+        coalesce(sum(onoff_mae is not null and pid_mae is not null and pid_mae &lt; onoff_mae), 0) as pid_better_count
+        from simulation
+    </select>
+
+</mapper>

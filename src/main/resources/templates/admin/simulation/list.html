@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.admin.simulations})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: adminNavbar('simulations')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h1 class="h4 mb-0" th:text="#{nav.admin.simulations}">시뮬레이션 현황</h1>
+        <!-- 자동으로 갱신하지 않는다. 최신 상태가 필요하면 이 버튼으로 다시 불러온다 -->
+        <a th:href="@{/admin/simulations}" class="btn btn-outline-secondary btn-sm" th:text="#{admin.sim.refresh}">새로고침</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}">처리되었습니다.</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">오류가 발생했습니다.</div>
+
+    <!-- 통계 -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-secondary" th:text="#{admin.sim.runningNow}">지금 실행 중</div>
+                <div class="h3 mb-0" th:text="${stats.runningCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-secondary" th:text="#{admin.sim.today}">오늘 시작한 횟수</div>
+                <div class="h3 mb-0" th:text="${stats.todayCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-secondary" th:text="#{admin.sim.total}">전체 시뮬레이션</div>
+                <div class="h3 mb-0" th:text="${stats.totalCount}">0</div>
+                <div class="small text-secondary" th:text="#{admin.sim.breakdown(${stats.stoppedCount}, ${stats.abortedCount})}">
+                    종료 0 · 중단 0
+                </div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-secondary" th:text="#{admin.sim.pidBetter}">PID 가 더 안정적이었던 비율</div>
+                <div class="h3 mb-0"
+                     th:text="${stats.comparableCount > 0 ? #numbers.formatDecimal(stats.pidBetterCount * 100.0 / stats.comparableCount, 1, 0) + '%' : '-'}">-</div>
+                <div class="small text-secondary" th:text="#{admin.sim.comparable(${stats.comparableCount})}">MAE 비교 0건 중</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h6 mb-3" th:text="#{admin.sim.avgTitle}">제어 방식 평균 비교 (종료된 시뮬레이션)</h2>
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr><th th:text="#{sim.detail.metricCol}">지표</th><th class="text-end" style="color:#b35900;">ON/OFF</th><th class="text-end" style="color:#0a58ca;">PID</th></tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td th:text="#{sim.detail.row.mae}">평균 절대 오차 MAE (L)</td>
+                    <td class="text-end" th:text="${stats.avgOnoffMae != null ? #numbers.formatDecimal(stats.avgOnoffMae, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                    <td class="text-end" th:text="${stats.avgPidMae != null ? #numbers.formatDecimal(stats.avgPidMae, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                </tr>
+                <tr>
+                    <td th:text="#{sim.detail.row.pumpStarts}">펌프 가동 횟수 (회)</td>
+                    <td class="text-end" th:text="${stats.avgOnoffPumpStarts != null ? #numbers.formatDecimal(stats.avgOnoffPumpStarts, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                    <td class="text-end" th:text="${stats.avgPidPumpStarts != null ? #numbers.formatDecimal(stats.avgPidPumpStarts, 1, 'COMMA', 1, 'POINT') : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 지금 실행 중인 시뮬레이션 -->
+    <div class="card">
+        <div class="card-header bg-white"><strong th:text="#{admin.sim.runningList}">지금 실행 중인 시뮬레이션</strong></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th th:text="#{admin.sim.member}">회원</th>
+                    <th th:text="#{sim.col.tank}">물탱크</th>
+                    <th th:text="#{sim.col.startedAt}">시작 시각</th>
+                    <th class="text-end" th:text="#{sim.elapsed}">경과 시간</th>
+                    <th class="text-end" th:text="#{admin.sim.target}">목표</th>
+                    <th class="text-end" th:text="#{admin.sim.onoffLevel}">ON/OFF 수위</th>
+                    <th class="text-end" th:text="#{admin.sim.pidLevel}">PID 수위</th>
+                    <th th:text="#{admin.manage}">관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${running}">
+                    <td><span th:text="${r.userId}">user01</span> <span class="text-secondary small" th:text="'(' + ${r.memberName} + ')'">(홍길동)</span></td>
+                    <td th:text="${r.tankName}">가정용 물탱크</td>
+                    <td th:text="${#temporals.format(r.startedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-12-17 10:00:00</td>
+                    <td class="text-end" th:text="#{time.minSec(${r.elapsedMinutes}, ${r.elapsedRest})}">3분 05초</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.targetLevel, 1, 'COMMA', 1, 'POINT')}">700.0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.onOffLevel, 1, 'COMMA', 1, 'POINT')}">690.0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.pidLevel, 1, 'COMMA', 1, 'POINT')}">699.5</td>
+                    <td>
+                        <!-- 강제 종료: 데이터를 바꾸는 요청이라 POST. th:action 이 보안 토큰(CSRF)을 같이 보낸다 -->
+                        <form th:action="@{/admin/simulations/{id}/stop(id=${r.tankId})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    th:attr="data-confirm=#{admin.sim.confirmStop(${r.userId}, ${r.tankName})}"
+                                    onclick="return confirm(this.dataset.confirm)" th:text="#{admin.sim.forceStop}">강제 종료</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${running.isEmpty()}">
+                    <td colspan="8" class="text-center text-secondary py-4" th:text="#{admin.sim.empty}">지금 실행 중인 시뮬레이션이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

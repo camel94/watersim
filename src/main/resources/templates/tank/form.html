@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{tank.form.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('tanks')}"></nav>
+
+<main class="container py-4" style="max-width: 560px;">
+    <h1 class="h4 mb-3" th:text="#{tank.form.title}">물탱크 등록</h1>
+
+    <div class="card">
+        <div class="card-body p-4">
+            <!-- th:object : 이 form 이 다루는 DTO (Controller 가 model 에 담아 준 tankForm) -->
+            <form th:action="@{/tanks}" th:object="${tankForm}" method="post" novalidate>
+
+                <!-- 특정 항목이 아니라 전체에 대한 오류(예: 최대 개수 초과)를 보여주는 곳 -->
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">오류</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label" th:text="#{tank.form.name}">물탱크 이름</label>
+                    <input type="text" class="form-control" th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                           th:placeholder="#{tank.form.name.placeholder}">
+                    <div class="invalid-feedback" th:errors="*{name}">이름 오류</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="capacity" class="form-label" th:text="#{tank.col.capacity}">용량</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{capacity}"
+                               th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid'"
+                               th:placeholder="#{tank.form.capacity.placeholder}" min="500" max="2000">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{capacity}">용량 오류</div>
+                    </div>
+                    <div class="form-text" th:text="#{tank.form.capacity.help}">물탱크에 저장할 수 있는 최대 물의 양입니다. 500L ~ 2,000L 범위에서 입력하세요 (권장 800L ~ 1,500L).</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="initialLevel" class="form-label" th:text="#{tank.col.initialLevel}">초기 수위</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{initialLevel}"
+                               th:classappend="${#fields.hasErrors('initialLevel')} ? 'is-invalid'"
+                               th:placeholder="#{tank.form.initialLevel.placeholder}" min="0">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{initialLevel}">초기 수위 오류</div>
+                    </div>
+                    <div class="form-text" th:text="#{tank.form.initialLevel.help}">시뮬레이션을 시작할 때의 수위입니다. 용량을 넘을 수 없습니다.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="targetLevel" class="form-label" th:text="#{tank.col.targetLevel}">목표 수위</label>
+                    <div class="input-group has-validation">
+                        <input type="number" class="form-control" th:field="*{targetLevel}"
+                               th:classappend="${#fields.hasErrors('targetLevel')} ? 'is-invalid'"
+                               th:placeholder="#{tank.form.targetLevel.placeholder}" min="0">
+                        <span class="input-group-text">L</span>
+                        <div class="invalid-feedback" th:errors="*{targetLevel}">목표 수위 오류</div>
+                    </div>
+                    <div class="form-text" th:text="#{tank.form.targetLevel.help}">자동 제어가 유지하려는 수위입니다. 용량을 넘을 수 없습니다. 초기 수위와의 차이는 용량의 30% 안팎을 권장합니다.</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill" th:text="#{tank.form.submit}">등록</button>
+                    <a th:href="@{/tanks}" class="btn btn-outline-secondary flex-fill" th:text="#{common.cancel}">취소</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

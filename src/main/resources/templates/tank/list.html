@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{tank.list.title})}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: userNavbar('tanks')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="#{tank.list.heading}">내 물탱크</h1>
+            <span class="text-secondary">
+                <strong th:text="${tanks.size()}">0</strong> / <span th:text="${maxTanks}">3</span> <span th:text="#{tank.list.registered}">개 등록됨</span>
+            </span>
+        </div>
+        <a th:if="${tanks.size() < maxTanks}" th:href="@{/tanks/new}" class="btn btn-primary" th:text="#{tank.list.add}">+ 물탱크 등록</a>
+        <button th:unless="${tanks.size() < maxTanks}" type="button" class="btn btn-secondary" disabled th:text="#{tank.list.max}">
+            최대 개수에 도달했습니다
+        </button>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}">처리되었습니다.</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">오류가 발생했습니다.</div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th th:text="#{tank.col.no}">번호</th>
+                    <th th:text="#{tank.col.name}">이름</th>
+                    <th th:text="#{tank.col.status}">상태</th>
+                    <th class="text-end" th:text="#{tank.col.capacity}">용량</th>
+                    <th class="text-end" th:text="#{tank.col.initialLevel}">초기 수위</th>
+                    <th class="text-end" th:text="#{tank.col.targetLevel}">목표 수위</th>
+                    <th th:text="#{tank.col.createdAt}">등록일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- t, stat : stat.count 는 이 줄이 목록에서 몇 번째인지(1부터)이다.
+                     DB 의 실제 물탱크 번호(tankId)는 화면에 보이지 않게 하고, 주소(링크)에만 쓴다 -->
+                <!-- data-href : 이 줄을 누르면 이동할 주소. 맨 아래 스크립트가 읽어서 줄 전체를 클릭 가능하게 만든다 (이력 목록과 같은 방식) -->
+                <tr th:each="t, stat : ${tanks}" class="tank-row" style="cursor: pointer;"
+                    th:attr="data-href=@{/tanks/{id}(id=${t.tankId})}">
+                    <td th:text="${stat.count}">1</td>
+                    <!-- 이름을 누르면 상세 화면으로 이동한다. @{/tanks/{id}(id=...)} : {id} 자리에 물탱크 번호가 들어간다 -->
+                    <td><a th:href="@{/tanks/{id}(id=${t.tankId})}" th:text="${t.name}">가정용 물탱크</a></td>
+                    <!-- 실행 중인 물탱크에만 초록 배지를 보여 준다. 화면을 열 때의 상태이므로, 바뀐 것을 보려면 새로고침한다 -->
+                    <td>
+                        <span th:if="${runningTankIds.contains(t.tankId)}" class="badge bg-success" th:text="#{tank.status.running}">실행 중</span>
+                        <span th:unless="${runningTankIds.contains(t.tankId)}" class="text-secondary small">-</span>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatInteger(t.capacity, 0, 'COMMA')} + ' L'">1,000 L</td>
+                    <td class="text-end" th:text="${#numbers.formatInteger(t.initialLevel, 0, 'COMMA')} + ' L'">500 L</td>
+                    <td class="text-end" th:text="${#numbers.formatInteger(t.targetLevel, 0, 'COMMA')} + ' L'">700 L</td>
+                    <td th:text="${#temporals.format(t.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-27 09:00</td>
+                </tr>
+                <tr th:if="${tanks.isEmpty()}">
+                    <td colspan="7" class="text-center text-secondary py-5" th:text="#{tank.list.empty}">등록된 물탱크가 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // 물탱크 줄 어디를 눌러도 상세 화면으로 이동한다 (이름 링크를 직접 누른 경우는 원래 동작을 그대로 둔다)
+    document.querySelectorAll('tr.tank-row').forEach(function (row) {
+        row.addEventListener('click', function (event) {
+            if (event.target.closest('a, button')) {
+                return; // 링크 자신의 동작에 맡긴다 (새 탭에서 열기 등도 그대로 된다)
+            }
+            if (window.getSelection().toString() !== '') {
+                return; // 글자를 드래그해서 선택하는 중이면 이동하지 않는다
+            }
+            if (event.ctrlKey || event.metaKey) {
+                window.open(row.dataset.href, '_blank'); // Ctrl(Mac 은 Cmd) + 클릭: 새 탭
+            } else {
+                window.location.href = row.dataset.href;
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
