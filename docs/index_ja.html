@@ -616,4 +616,33 @@ var WS = (function () {
 })();
 </script>
 
+<script>
+/* 설계서 카드를 누를 때 스크롤 위치를 저장했다가, 뒤로 돌아오면 글꼴과 영상 칸이 자리를 잡을 때까지 기다리며 그 위치로 복원한다.
+   (브라우저의 기본 복원은 글꼴이 처음 내려받아지는 첫 방문에 페이지가 덜 자란 상태라 맨 위로 가는 경우가 있다.) */
+(function () {
+  var KEY = 'ws_intro_scroll';
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  document.querySelectorAll('a.doc').forEach(function (a) {
+    a.addEventListener('click', function () {
+      try { sessionStorage.setItem(KEY, String(window.scrollY)); } catch (e) {}
+    });
+  });
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (!nav || nav.type !== 'back_forward') return;
+  var y = null;
+  try { y = sessionStorage.getItem(KEY); } catch (e) {}
+  if (y === null) return;
+  y = Number(y);
+  var tries = 0;
+  function go() {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    if (Math.abs(window.scrollY - y) > 2 && tries++ < 30) { setTimeout(go, 100); }
+    else { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+  }
+  function start() { go(); }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { setTimeout(start, 50); }); }
+  window.addEventListener('load', function () { setTimeout(start, 50); });
+  go();
+})();
+</script>
 </body></html>
