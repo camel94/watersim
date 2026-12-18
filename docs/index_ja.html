@@ -238,6 +238,8 @@ section { padding-block: 2.25rem; }
 .spec dt { color: var(--muted); font-size: 0.82rem; padding-top: 0.6rem; }
 .spec dd { font-weight: 500; overflow-wrap: anywhere; }
 .spec a { color: var(--pid); }
+.note-click { margin: 0; padding: 0.6rem 0.85rem; border-left: 3px solid var(--pid); background: var(--soft); border-radius: 6px; color: var(--ink); font-size: 0.92rem; font-weight: 500; }
+.note-click span { color: var(--pid); font-weight: 700; margin-right: 0.4rem; }
 .meta { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
 .meta b { color: var(--ink); font-weight: 500; }
 .roles { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
@@ -472,7 +474,7 @@ section { padding-block: 2.25rem; }
   <div class="head">
     <p class="eyebrow">設計書</p>
     <h2>詳細は設計書で</h2>
-    <p class="sub">カードを押すと設計書が開きます。上部の戻るボタンでこの位置に戻れます。</p>
+    <p class="note-click"><span aria-hidden="true">※</span>カードを押すと設計書が開きます。上部の戻るボタンでこの位置に戻れます。</p>
   </div>
   <div class="docs">
     <a class="doc" href="design_ja/01-requirements.html"><span>設計書 01</span><b>要件定義書</b><small>何を作るか: 会員と管理者の機能、目標水位 · 水栓などの業務ルールをまとめています。</small></a>

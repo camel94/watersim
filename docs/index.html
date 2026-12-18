@@ -238,6 +238,8 @@ section { padding-block: 2.25rem; }
 .spec dt { color: var(--muted); font-size: 0.82rem; padding-top: 0.6rem; }
 .spec dd { font-weight: 500; overflow-wrap: anywhere; }
 .spec a { color: var(--pid); }
+.note-click { margin: 0; padding: 0.6rem 0.85rem; border-left: 3px solid var(--pid); background: var(--soft); border-radius: 6px; color: var(--ink); font-size: 0.92rem; font-weight: 500; }
+.note-click span { color: var(--pid); font-weight: 700; margin-right: 0.4rem; }
 .meta { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
 .meta b { color: var(--ink); font-weight: 500; }
 .roles { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
@@ -472,7 +474,7 @@ section { padding-block: 2.25rem; }
   <div class="head">
     <p class="eyebrow">설계서</p>
     <h2>상세 내용은 설계서에서</h2>
-    <p class="sub">카드를 누르면 설계서가 열립니다. 위쪽의 돌아가기 버튼으로 이 자리로 돌아옵니다.</p>
+    <p class="note-click"><span aria-hidden="true">※</span>카드를 누르면 설계서가 열립니다. 위쪽의 돌아가기 버튼으로 이 자리로 돌아옵니다.</p>
   </div>
   <div class="docs">
     <a class="doc" href="design/01-requirements.html"><span>설계서 01</span><b>요구사항 설계서</b><small>무엇을 만드는지: 회원과 관리자의 기능, 목표 수위 · 수도 등의 업무 규칙을 정리했습니다.</small></a>
