@@ -233,6 +233,11 @@ section { padding-block: 2.25rem; }
 
 /* ---- 기술 스택 / 문제와 해결 / GitHub 버튼 ---- */
 .ghbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: 0.92rem; font-weight: 500; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.9rem; }
+.spec { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); margin: 1.1rem 0 0; border-top: 2px solid var(--ink); max-width: 30rem; }
+.spec dt, .spec dd { margin: 0; padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.spec dt { color: var(--muted); font-size: 0.82rem; padding-top: 0.6rem; }
+.spec dd { font-weight: 500; overflow-wrap: anywhere; }
+.spec a { color: var(--pid); }
 .meta { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
 .meta b { color: var(--ink); font-weight: 500; }
 .roles { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
@@ -307,7 +312,12 @@ section { padding-block: 2.25rem; }
       <p class="eyebrow">Backend Portfolio · Spring Boot</p>
       <h1>WaterSim</h1>
       <p class="lead">貯水タンクの水位を<b>ON/OFF制御</b>と<b>PID制御</b>で同時に動かして比較する、Spring Bootのウェブサービスです。ログイン、権限管理、リアルタイム処理、履歴の保存、管理者機能まで、バックエンド全体を自分で設計しました。</p>
-      <p class="meta"><b>シン・ギョンミン</b> · 開発期間 2026.11.27 ~ 12.18(約3週間) · 個人開発(AI活用: Claude)<br>メール <a href="mailto:alsdl1994@gmail.com">alsdl1994@gmail.com</a></p>
+      <dl class="spec">
+        <dt>開発者</dt><dd>シン・ギョンミン</dd>
+        <dt>開発期間</dt><dd>2026.11.27 ~ 12.18(約3週間)</dd>
+        <dt>開発形態</dt><dd>個人開発(AI活用: Claude)</dd>
+        <dt>メール</dt><dd><a href="mailto:alsdl1994@gmail.com">alsdl1994@gmail.com</a></dd>
+      </dl>
       <a class="ghbtn" href="https://github.com/camel94/watersim" target="_blank" rel="noopener">GitHubでコードを見る ↗</a>
       <div class="tiles" aria-label="規模">
         <div class="tile"><b>6</b><span>DBテーブル</span></div>
