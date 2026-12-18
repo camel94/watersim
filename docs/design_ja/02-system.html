@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="doc.css">
 </head><body><div class="wrap">
 <a class="back" href="../index_ja.html#docs">← プロジェクト紹介へ</a>
-<p class="eyebrow">設計書 02 · WaterSim</p>
+<p class="eyebrow">設計書 02・WaterSim</p>
 <h1>システム設計書</h1>
 <p class="meta">構成、URLと権限、処理の流れ、API、セキュリティ</p>
 
@@ -53,7 +53,7 @@
 <tr><td><span class="pill post">POST</span></td><td class="m">/api/tanks/{tankId}/simulation/target-level</td><td>目標水位の変更(範囲外は400)</td></tr>
 <tr><td><span class="pill get">GET</span></td><td class="m">/api/simulations/{simulationId}/chart</td><td>保存済み履歴のグラフ記録</td></tr>
 </tbody></table></div>
-<p style="margin-top:.75rem">エラー応答は<code>@RestControllerAdvice</code>の1か所で<code>{"message": "..."}</code>の形式に統一: <b>400</b> 値の誤り · <b>401</b> ログインが必要 · <b>404</b> 存在しない/他人のデータ · <b>409</b> 状態が合わない。</p>
+<p style="margin-top:.75rem">エラー応答は<code>@RestControllerAdvice</code>の1か所で<code>{"message": "..."}</code>の形式に統一: <b>400</b> 値の誤り・<b>401</b> ログインが必要・<b>404</b> 存在しない/他人のデータ・<b>409</b> 状態が合わない。</p>
 
 <h2>セキュリティ</h2>
 <ul class="rules">

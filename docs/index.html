@@ -398,7 +398,7 @@ section { padding-block: 2.25rem; }
     <div class="lbox">
       <h3>비기능 요구사항과 업무 규칙</h3>
       <ul>
-        <li><b>보안</b> <span>비밀번호는 BCrypt로 암호화하고, URL별 권한과 CSRF를 확인하며, 남의 데이터는 접근할 수 없습니다.</span></li>
+        <li><b>보안</b> <span>비밀번호는 BCrypt로 해시화해 저장하고, URL별 권한과 CSRF를 확인하며, 남의 데이터는 접근할 수 없습니다.</span></li>
         <li><b>실시간성</b> <span>1초마다 상태를 갱신하고, 1 · 5 · 10 · 30배속으로 빠르게 돌려 볼 수 있습니다.</span></li>
         <li><b>다국어</b> <span>화면, 입력 검증 메시지, 오류 응답을 한국어와 일본어로 전환합니다.</span></li>
         <li><b>신뢰성</b> <span>서버가 꺼져도 중단된 실행을 정리하고 이력을 보존합니다.</span></li>
@@ -498,7 +498,7 @@ section { padding-block: 2.25rem; }
     <div class="wtext">
       <p class="eyebrow">회원 기능</p>
       <h3>실시간 시뮬레이션</h3>
-      <p class="wlead">START를 누르면 ON/OFF와 PID가 같은 조건으로 동시에 돌아갑니다. 수위와 유입량 그래프, 성능 지표가 1초마다 갱신됩니다. ON/OFF는 펌프를 켰다 껐다 하며 흔들리고, PID는 부드럽게 목표에 붙는 모습이 그래프로 보입니다.</p>
+      <p class="wlead">START를 누르면 ON/OFF와 PID가 같은 조건으로 동시에 돌아갑니다. 수위와 유입량 그래프, 성능 지표가 1초마다 갱신됩니다. ON/OFF는 펌프가 켜졌다 꺼지기를 반복하며 수위가 오르내리고, PID는 수위가 부드럽게 목표에 붙는 모습이 그래프로 보입니다.</p>
       <ul class="wlist"><li>수도 4종(샤워·설거지·세차·세탁기)을 눌러 켜고 끄기, 목표 수위 변경 (영상: 700 → 800 L)이 두 방식에 똑같이 적용</li><li>1 · 5 · 10 · 30배속 선택 (영상은 10배속)</li><li>평균 오차 · 도달 시간 · 최대 편차 · 펌프 횟수 · 총 유입량이 실행 중에 계속 갱신</li><li>새로고침해도 그래프가 이어서 그려짐</li></ul>
       <div class="tg"><i>@Scheduled 1초</i><i>메모리 상태 (ConcurrentHashMap)</i><i>Strategy 패턴</i><i>REST API · 1초 폴링</i><i>Chart.js</i></div>
       <a class="ylink" href="https://youtu.be/o_XxeKnV0ao" target="_blank" rel="noopener">YouTube에서 열기 ↗</a>
@@ -548,7 +548,7 @@ section { padding-block: 2.25rem; }
   </article>
   <h3 class="others-title">그 밖의 기능</h3>
   <div class="others">
-    <div class="feat"><b>회원가입 · 로그인</b><p class="fd">아이디 중복과 입력값을 검증하고, 비밀번호는 BCrypt로 암호화해 저장합니다.</p><div class="tg"><i>Spring Security</i><i>BCrypt</i><i>Validation</i></div></div>
+    <div class="feat"><b>회원가입 · 로그인</b><p class="fd">아이디 중복과 입력값을 검증하고, 비밀번호는 BCrypt로 해시화해 저장합니다.</p><div class="tg"><i>Spring Security</i><i>BCrypt</i><i>Validation</i></div></div>
     <div class="feat"><b>물탱크 · 수도 관리</b><p class="fd">물탱크와 수도를 등록 · 수정 · 삭제하고, 본인 데이터만 볼 수 있습니다. 남의 데이터는 404로 응답합니다.</p><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>Validation</i><i>소유자 확인</i></div></div>
     <div class="feat"><b>오류 처리</b><p class="fd">입력 오류(400), 로그인 안 됨(401), 없는 데이터(404), 이미 실행 중(409)을 JSON으로 일관되게 응답합니다.</p><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
     <div class="feat"><b>서버 재시작 정리</b><p class="fd">서버가 꺼지면서 남은 실행 중 시뮬레이션을, 시작할 때 중단 상태로 바꿔 정리합니다.</p><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
@@ -600,7 +600,7 @@ section { padding-block: 2.25rem; }
     </div>
     <div class="read" id="read" hidden></div>
   </div>
-  <p class="note">ON/OFF는 최대 출력으로 먼저 닿지만 목표 주변에서 계속 출렁이고, PID는 천천히 붙지만 거의 흔들리지 않습니다.</p>
+  <p class="note">ON/OFF는 최대 출력으로 먼저 닿지만 목표 주변에서 수위가 계속 오르내리고, PID는 천천히 붙지만 수위가 거의 흔들리지 않습니다.</p>
 </section>
 
 <section id="issues">
