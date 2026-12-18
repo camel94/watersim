@@ -233,6 +233,19 @@ section { padding-block: 2.25rem; }
 
 /* ---- 기술 스택 / 문제와 해결 / GitHub 버튼 ---- */
 .ghbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: 0.92rem; font-weight: 500; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.9rem; }
+.meta { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 500; }
+.roles { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
+.roles span { min-width: 0; }
+.roles b { font-weight: 500; color: var(--ink); }
+.learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 1rem; }
+.lbox { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
+.lbox.wide { grid-column: 1 / -1; }
+.lbox.wide ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0.7rem 1.5rem; }
+.lbox h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+.lbox ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; font-size: 0.92rem; line-height: 1.55; }
+.lbox li b { font-weight: 500; }
+.lbox li span { color: var(--muted); }
 .ghbtn:hover { border-color: var(--pid); color: var(--pid); }
 .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; align-items: start; }
 .scol { min-width: 0; display: grid; gap: 0.15rem; padding: 0.85rem 0.95rem 0.6rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); }
@@ -294,14 +307,16 @@ section { padding-block: 2.25rem; }
       <p class="eyebrow">Backend Portfolio · Spring Boot</p>
       <h1>WaterSim</h1>
       <p class="lead">물탱크 수위를 <b>ON/OFF 제어</b>와 <b>PID 제어</b>로 동시에 돌려 비교하는 Spring Boot 웹 서비스. 로그인, 권한, 실시간 처리, 이력 저장, 관리자 기능까지 백엔드 전체를 직접 설계했습니다.</p>
+      <p class="meta"><b>신경민</b> · 개발기간 2026.11.27 ~ 12.18 (약 3주) · 1인 개발 (AI 활용: Claude)<br>이메일 <a href="mailto:alsdl1994@gmail.com">alsdl1994@gmail.com</a></p>
       <a class="ghbtn" href="https://github.com/camel94/watersim" target="_blank" rel="noopener">GitHub에서 코드 보기 ↗</a>
       <div class="tiles" aria-label="규모">
         <div class="tile"><b>6</b><span>DB 테이블</span></div>
         <div class="tile"><b>7</b><span>REST API</span></div>
-        <div class="tile"><b>2</b><span>권한</span></div>
+        <div class="tile"><b>3</b><span>사용자 유형</span></div>
         <div class="tile"><b>130+</b><span>테스트</span></div>
         <div class="tile"><b>2</b><span>언어</span></div>
       </div>
+      <p class="roles"><span><b>비회원</b> 로그인 · 회원가입</span><span><b>회원</b> 내 물탱크 · 시뮬레이션 · 이력</span><span><b>관리자</b> 회원 관리 · 실행 현황</span></p>
     </div>
     <figure class="video" style="margin:0">
       <div class="vbox" data-yt="kdE-AoXbsxU">
@@ -314,8 +329,72 @@ section { padding-block: 2.25rem; }
 </header>
 
 <nav class="snav" aria-label="목차">
-  <ul><li><a href="#stack">기술 스택</a></li><li><a href="#demo">기능 시연</a></li><li><a href="#arch">구조</a></li><li><a href="#flow">처리 흐름</a></li><li><a href="#control">제어 체험</a></li><li><a href="#issues">문제와 해결</a></li><li><a href="#docs">설계서</a></li></ul>
+  <ul><li><a href="#about">배경과 목적</a></li><li><a href="#req">요구사항</a></li><li><a href="#stack">기술 스택</a></li><li><a href="#arch">구조</a></li><li><a href="#docs">설계서</a></li><li><a href="#demo">기능 시연</a></li><li><a href="#flow">처리 흐름</a></li><li><a href="#control">제어 체험</a></li><li><a href="#issues">문제와 해결</a></li><li><a href="#learn">배운 점</a></li></ul>
 </nav>
+
+<section id="about">
+  <div class="head">
+    <p class="eyebrow">개발 배경과 목적</p>
+    <h2>왜, 무엇을 배우려고 만들었나</h2>
+  </div>
+  <div class="learn">
+    <div class="lbox">
+      <h3>개발 배경</h3>
+      <ul>
+        <li><b>Spring Boot 이해도 높이기</b> <span>로그인 · 권한, DB 연동 같은 기본기를 익힌 뒤, 한 단계 넓혀 실시간 처리까지 다뤄 보고 싶었습니다.</span></li>
+        <li><b>제어공학에 대한 관심</b> <span>시간에 따라 변하는 상태를 서버에서 계산해 화면에 보여주는 주제로, 평소 관심 있던 제어를 직접 체험해 보기로 했습니다.</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>개발 목적</h3>
+      <ul>
+        <li><b>백엔드 구조 익히기</b> <span>계층 구조, 보안, 예외 처리, REST API, 테스트를 하나의 프로젝트에서 직접 구현하며 익힙니다.</span></li>
+        <li><b>제어 방식 체험</b> <span>ON/OFF와 PID를 같은 조건에서 동시에 돌려 보고, 두 방식의 차이를 그래프와 지표로 확인합니다.</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>개발 범위</h3>
+      <ul>
+        <li><b>핵심 기능</b> <span>회원가입 · 로그인, 물탱크 · 수도 관리, 시뮬레이션 실행, 이력 조회</span></li>
+        <li><b>확장 기능</b> <span>관리자 현황, 배속 실행, 한국어 · 일본어 전환</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>결과</h3>
+      <ul>
+        <li><b>약 3주 만에 완성</b> <span>계획한 기능을 모두 구현했습니다.</span></li>
+        <li><b>정리와 공개</b> <span>테스트 130개 이상, 시연 영상 4개, 설계서 4개를 만들고 GitHub Pages로 공개했습니다.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="req">
+  <div class="head">
+    <p class="eyebrow">요구사항</p>
+    <h2>누가 무엇을 할 수 있어야 하나</h2>
+  </div>
+  <div class="learn">
+    <div class="lbox">
+      <h3>사용자 유형별 기능</h3>
+      <ul>
+        <li><b>비회원</b> <span>로그인과 회원가입만 할 수 있습니다.</span></li>
+        <li><b>회원</b> <span>물탱크와 수도를 관리하고, 시뮬레이션을 실행(START/STOP, 수도 켜기·끄기, 목표 수위 변경, 배속)하며, 이력을 조회합니다.</span></li>
+        <li><b>관리자</b> <span>회원을 비활성화·활성화하고, 실행 중인 시뮬레이션을 확인해 강제로 종료하며, 전체 통계를 봅니다.</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>비기능 요구사항과 업무 규칙</h3>
+      <ul>
+        <li><b>보안</b> <span>비밀번호는 BCrypt로 암호화하고, URL별 권한과 CSRF를 확인하며, 남의 데이터는 접근할 수 없습니다.</span></li>
+        <li><b>실시간성</b> <span>1초마다 상태를 갱신하고, 1 · 5 · 10 · 30배속으로 빠르게 돌려 볼 수 있습니다.</span></li>
+        <li><b>다국어</b> <span>화면, 입력 검증 메시지, 오류 응답을 한국어와 일본어로 전환합니다.</span></li>
+        <li><b>신뢰성</b> <span>서버가 꺼져도 중단된 실행을 정리하고 이력을 보존합니다.</span></li>
+        <li><b>업무 규칙</b> <span>물탱크는 회원당 최대 3개, 용량 500~2,000 L, 펌프 최대 60 L/min입니다.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <section id="stack">
   <div class="head">
@@ -346,12 +425,50 @@ section { padding-block: 2.25rem; }
       <div class="sitem"><b>Gradle</b><span>빌드 · 의존성 관리</span></div>
       <div class="sitem"><b>JUnit 5</b><span>130개 이상의 테스트</span></div>
       <div class="sitem"><b>Lombok</b><span>반복 코드 줄이기</span></div>
+      <div class="sitem"><b>Claude (AI)</b><span>코드 작성 · 테스트 · 문서 작성 보조</span></div>
       <div class="sitem"><b>IntelliJ · Git · GitHub</b><span>개발 · 버전 관리 · 소개 페이지 공개</span></div>
     </div>
   </div>
   <div class="sdesign">
     <h3>설계 방식</h3>
     <div class="tg"><i>MVC 패턴 (Thymeleaf · Controller · DTO)</i><i>계층 구조 (Controller → Service → Mapper)</i><i>Strategy 패턴</i><i>계산 엔진을 Spring과 분리</i><i>메모리 상태 + 종료 시 일괄 저장</i><i>소유자 확인 (남의 데이터는 404)</i></div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="head">
+    <p class="eyebrow">구조</p>
+    <h2>계층 구조</h2>
+  </div>
+  <div class="pipe">
+    <div class="n">브라우저<small>Thymeleaf · JS</small></div><span class="ar">→</span>
+    <div class="n">Security<small>로그인 · 권한</small></div><span class="ar">→</span>
+    <div class="n">Controller<small>화면 · API · 관리자</small></div><span class="ar">→</span>
+    <div class="n">Service<small>규칙 · 트랜잭션</small></div><span class="ar">→</span>
+    <div class="n">Mapper<small>MyBatis</small></div><span class="ar">→</span>
+    <div class="n">MySQL<small>6 테이블</small></div>
+  </div>
+  <div class="cols">
+    <div class="point"><h3>runtime</h3><p>실행 중 시뮬레이션을 메모리에서 관리</p></div>
+    <div class="point"><h3>simulation</h3><p>제어 계산. Spring과 DB를 모르는 순수 Java라 서버 없이 테스트</p></div>
+  </div>
+  <div class="sdesign">
+    <h3>보안</h3>
+    <div class="tg"><i>폼 로그인 · BCrypt</i><i>URL별 권한 (ADMIN 구분)</i><i>CSRF 토큰</i><i>남의 데이터는 404</i><i>SQL #{} 바인딩</i><i>textContent (XSS 방지)</i></div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="head">
+    <p class="eyebrow">설계서</p>
+    <h2>상세 내용은 설계서에서</h2>
+    <p class="sub">카드를 누르면 설계서가 열립니다. 위쪽의 돌아가기 버튼으로 이 자리로 돌아옵니다.</p>
+  </div>
+  <div class="docs">
+    <a class="doc" href="design/01-requirements.html"><span>설계서 01</span><b>요구사항 설계서</b><small>무엇을 만드는지: 회원과 관리자의 기능, 목표 수위 · 수도 등의 업무 규칙을 정리했습니다.</small></a>
+    <a class="doc" href="design/02-system.html"><span>설계서 02</span><b>시스템 설계서</b><small>어떻게 동작하는지: 계층 구성, URL별 권한, 처리 흐름, REST API, 보안 처리를 정리했습니다.</small></a>
+    <a class="doc" href="design/03-database.html"><span>설계서 03</span><b>데이터베이스 설계서</b><small>무엇을 저장하는지: 6개 테이블의 컬럼, 삭제 규칙, 인덱스, 코드값을 정리했습니다.</small></a>
+    <a class="doc" href="design/04-erd.html"><span>설계서 04</span><b>ERD</b><small>테이블이 어떻게 연결되는지: 6개 테이블의 관계를 그림 한 장으로 보여줍니다.</small></a>
   </div>
 </section>
 
@@ -423,29 +540,6 @@ section { padding-block: 2.25rem; }
     <div class="feat"><b>물탱크 · 수도 관리</b><p class="fd">물탱크와 수도를 등록 · 수정 · 삭제하고, 본인 데이터만 볼 수 있습니다. 남의 데이터는 404로 응답합니다.</p><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>Validation</i><i>소유자 확인</i></div></div>
     <div class="feat"><b>오류 처리</b><p class="fd">입력 오류(400), 로그인 안 됨(401), 없는 데이터(404), 이미 실행 중(409)을 JSON으로 일관되게 응답합니다.</p><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
     <div class="feat"><b>서버 재시작 정리</b><p class="fd">서버가 꺼지면서 남은 실행 중 시뮬레이션을, 시작할 때 중단 상태로 바꿔 정리합니다.</p><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
-  </div>
-</section>
-
-<section id="arch">
-  <div class="head">
-    <p class="eyebrow">구조</p>
-    <h2>계층 구조</h2>
-  </div>
-  <div class="pipe">
-    <div class="n">브라우저<small>Thymeleaf · JS</small></div><span class="ar">→</span>
-    <div class="n">Security<small>로그인 · 권한</small></div><span class="ar">→</span>
-    <div class="n">Controller<small>화면 · API · 관리자</small></div><span class="ar">→</span>
-    <div class="n">Service<small>규칙 · 트랜잭션</small></div><span class="ar">→</span>
-    <div class="n">Mapper<small>MyBatis</small></div><span class="ar">→</span>
-    <div class="n">MySQL<small>6 테이블</small></div>
-  </div>
-  <div class="cols">
-    <div class="point"><h3>runtime</h3><p>실행 중 시뮬레이션을 메모리에서 관리</p></div>
-    <div class="point"><h3>simulation</h3><p>제어 계산. Spring과 DB를 모르는 순수 Java라 서버 없이 테스트</p></div>
-  </div>
-  <div class="sdesign">
-    <h3>보안</h3>
-    <div class="tg"><i>폼 로그인 · BCrypt</i><i>URL별 권한 (ADMIN 구분)</i><i>CSRF 토큰</i><i>남의 데이터는 404</i><i>SQL #{} 바인딩</i><i>textContent (XSS 방지)</i></div>
   </div>
 </section>
 
@@ -526,17 +620,32 @@ section { padding-block: 2.25rem; }
   </div>
 </section>
 
-<section id="docs">
+<section id="learn">
   <div class="head">
-    <p class="eyebrow">설계서</p>
-    <h2>상세 내용은 설계서에서</h2>
-    <p class="sub">카드를 누르면 설계서가 열립니다. 위쪽의 돌아가기 버튼으로 이 자리로 돌아옵니다.</p>
+    <p class="eyebrow">배운 점</p>
+    <h2>배운 점과 앞으로의 개선</h2>
   </div>
-  <div class="docs">
-    <a class="doc" href="design/01-requirements.html"><span>설계서 01</span><b>요구사항 설계서</b><small>무엇을 만드는지: 회원과 관리자의 기능, 목표 수위 · 수도 등의 업무 규칙을 정리했습니다.</small></a>
-    <a class="doc" href="design/02-system.html"><span>설계서 02</span><b>시스템 설계서</b><small>어떻게 동작하는지: 계층 구성, URL별 권한, 처리 흐름, REST API, 보안 처리를 정리했습니다.</small></a>
-    <a class="doc" href="design/03-database.html"><span>설계서 03</span><b>데이터베이스 설계서</b><small>무엇을 저장하는지: 6개 테이블의 컬럼, 삭제 규칙, 인덱스, 코드값을 정리했습니다.</small></a>
-    <a class="doc" href="design/04-erd.html"><span>설계서 04</span><b>ERD</b><small>테이블이 어떻게 연결되는지: 6개 테이블의 관계를 그림 한 장으로 보여줍니다.</small></a>
+  <div class="learn">
+    <div class="lbox wide">
+      <h3>이 프로젝트에서 배운 것</h3>
+      <ul>
+        <li><b>JS로 화면을 구성하는 방식</b> <span>이전 Java · JSP 프로젝트에서는 서버가 HTML을 통째로 만들어 내려줬습니다. 이번에는 실시간 시뮬레이션 화면에서 HTML에 뼈대만 두고, fetch로 API를 호출해 JavaScript가 화면을 채우고 갱신하는 방식을 배웠습니다.</span></li>
+        <li><b>Spring Security의 흐름</b> <span>로그인 요청이 들어오면 DB에서 회원을 찾고, BCrypt로 비밀번호를 비교해 인증 정보를 세션에 담습니다. 이후 URL별 권한(/admin/**는 ADMIN만)과 CSRF 토큰을 확인하고, API는 로그인 페이지 이동 대신 401로 응답하도록 나눴습니다.</span></li>
+        <li><b>Strategy 패턴</b> <span>ON/OFF와 PID를 같은 제어 인터페이스로 묶어서, 시뮬레이션 코드를 고치지 않고도 제어 방식을 바꾸거나 새로 추가할 수 있는 구조를 만들었습니다.</span></li>
+        <li><b>처음 해 본 테스트</b> <span>JUnit으로 테스트를 처음 작성했습니다. 서버나 DB 없이 로직만 검증할 수 있었고, 버그를 고치기 전에 실패하는 테스트를 먼저 만들어 원인을 확인하는 방법을 익혔습니다.</span></li>
+        <li><b>MVC와 계층 구조</b> <span>화면은 MVC(Thymeleaf · Controller · DTO)로, 업무 규칙은 Controller → Service → Mapper 계층으로 나누면 각 부분이 맡는 일이 분명해진다는 것과, 두 개념이 서로 다르다는 점을 정리했습니다.</span></li>
+        <li><b>예외 처리와 API 설계</b> <span>Service는 규칙 위반을 예외로 던지고, 한곳(@RestControllerAdvice)에서 400 · 401 · 404 · 409 JSON으로 일관되게 응답하도록 만들었습니다. REST API에서 상태 코드가 갖는 의미도 배웠습니다.</span></li>
+      </ul>
+    </div>
+    <div class="lbox wide">
+      <h3>앞으로 개선할 점</h3>
+      <ul>
+        <li><b>AWS 배포</b> <span>EC2와 RDS에 올려 누구나 접속해 볼 수 있게 합니다.</span></li>
+        <li><b>PID 값 조정</b> <span>Kp · Ki · Kd를 화면에서 바꿔 보며 비교할 수 있게 합니다.</span></li>
+        <li><b>수도 추가 · 수정 · 이력 삭제</b> <span>수도를 직접 추가하거나 고치고, 이력을 지우거나 기간으로 찾는 기능입니다.</span></li>
+        <li><b>세션 만료 처리</b> <span>로그인이 풀렸을 때 화면에서 자연스럽게 안내하도록 보완합니다.</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 

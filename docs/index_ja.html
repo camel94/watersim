@@ -233,6 +233,19 @@ section { padding-block: 2.25rem; }
 
 /* ---- 기술 스택 / 문제와 해결 / GitHub 버튼 ---- */
 .ghbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: 0.92rem; font-weight: 500; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.9rem; }
+.meta { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 500; }
+.roles { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
+.roles span { min-width: 0; }
+.roles b { font-weight: 500; color: var(--ink); }
+.learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 1rem; }
+.lbox { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
+.lbox.wide { grid-column: 1 / -1; }
+.lbox.wide ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0.7rem 1.5rem; }
+.lbox h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+.lbox ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; font-size: 0.92rem; line-height: 1.55; }
+.lbox li b { font-weight: 500; }
+.lbox li span { color: var(--muted); }
 .ghbtn:hover { border-color: var(--pid); color: var(--pid); }
 .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; align-items: start; }
 .scol { min-width: 0; display: grid; gap: 0.15rem; padding: 0.85rem 0.95rem 0.6rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); }
@@ -294,14 +307,16 @@ section { padding-block: 2.25rem; }
       <p class="eyebrow">Backend Portfolio · Spring Boot</p>
       <h1>WaterSim</h1>
       <p class="lead">貯水タンクの水位を<b>ON/OFF制御</b>と<b>PID制御</b>で同時に動かして比較する、Spring Bootのウェブサービスです。ログイン、権限管理、リアルタイム処理、履歴の保存、管理者機能まで、バックエンド全体を自分で設計しました。</p>
+      <p class="meta"><b>シン・ギョンミン</b> · 開発期間 2026.11.27 ~ 12.18(約3週間) · 個人開発(AI活用: Claude)<br>メール <a href="mailto:alsdl1994@gmail.com">alsdl1994@gmail.com</a></p>
       <a class="ghbtn" href="https://github.com/camel94/watersim" target="_blank" rel="noopener">GitHubでコードを見る ↗</a>
       <div class="tiles" aria-label="規模">
         <div class="tile"><b>6</b><span>DBテーブル</span></div>
         <div class="tile"><b>7</b><span>REST API</span></div>
-        <div class="tile"><b>2</b><span>権限</span></div>
+        <div class="tile"><b>3</b><span>ユーザー種別</span></div>
         <div class="tile"><b>130+</b><span>テスト</span></div>
         <div class="tile"><b>2</b><span>言語</span></div>
       </div>
+      <p class="roles"><span><b>未ログイン</b> ログイン · 会員登録</span><span><b>会員</b> マイ貯水タンク · シミュレーション · 履歴</span><span><b>管理者</b> 会員管理 · 実行状況</span></p>
     </div>
     <figure class="video" style="margin:0">
       <div class="vbox" data-yt="kdE-AoXbsxU">
@@ -314,8 +329,72 @@ section { padding-block: 2.25rem; }
 </header>
 
 <nav class="snav" aria-label="目次">
-  <ul><li><a href="#stack">技術スタック</a></li><li><a href="#demo">機能デモ</a></li><li><a href="#arch">構成</a></li><li><a href="#flow">処理の流れ</a></li><li><a href="#control">制御を体験</a></li><li><a href="#issues">課題と解決</a></li><li><a href="#docs">設計書</a></li></ul>
+  <ul><li><a href="#about">背景と目的</a></li><li><a href="#req">要件</a></li><li><a href="#stack">技術スタック</a></li><li><a href="#arch">構成</a></li><li><a href="#docs">設計書</a></li><li><a href="#demo">機能デモ</a></li><li><a href="#flow">処理の流れ</a></li><li><a href="#control">制御を体験</a></li><li><a href="#issues">課題と解決</a></li><li><a href="#learn">学んだこと</a></li></ul>
 </nav>
+
+<section id="about">
+  <div class="head">
+    <p class="eyebrow">開発の背景と目的</p>
+    <h2>なぜ、何を学ぶために作ったか</h2>
+  </div>
+  <div class="learn">
+    <div class="lbox">
+      <h3>開発の背景</h3>
+      <ul>
+        <li><b>Spring Bootの理解を深める</b> <span>ログイン · 権限、DB連携といった基本を身につけた後、一歩広げてリアルタイム処理にも取り組んでみたいと思いました。</span></li>
+        <li><b>制御工学への関心</b> <span>時間とともに変わる状態をサーバーで計算して画面に見せるテーマで、普段から関心のあった制御を実際に体験してみることにしました。</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>開発の目的</h3>
+      <ul>
+        <li><b>バックエンドの構造を身につける</b> <span>階層構造、セキュリティ、例外処理、REST API、テストを1つのプロジェクトで実際に実装しながら学びます。</span></li>
+        <li><b>制御方式を体験する</b> <span>ON/OFFとPIDを同じ条件で同時に動かし、2つの方式の違いをグラフと指標で確認します。</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>開発の範囲</h3>
+      <ul>
+        <li><b>コア機能</b> <span>会員登録 · ログイン、貯水タンク · 水栓の管理、シミュレーションの実行、履歴の閲覧</span></li>
+        <li><b>拡張機能</b> <span>管理者向けの状況画面、倍速実行、韓国語 · 日本語の切り替え</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>成果</h3>
+      <ul>
+        <li><b>約3週間で完成</b> <span>計画した機能をすべて実装しました。</span></li>
+        <li><b>整理と公開</b> <span>130以上のテスト、デモ動画4本、設計書4点を作り、GitHub Pagesで公開しました。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="req">
+  <div class="head">
+    <p class="eyebrow">要件</p>
+    <h2>誰が何をできるべきか</h2>
+  </div>
+  <div class="learn">
+    <div class="lbox">
+      <h3>ユーザー種別ごとの機能</h3>
+      <ul>
+        <li><b>未ログイン</b> <span>ログインと会員登録のみ行えます。</span></li>
+        <li><b>会員</b> <span>貯水タンクと水栓を管理し、シミュレーションを実行(START/STOP、水栓のオン・オフ、目標水位の変更、倍速)し、履歴を閲覧します。</span></li>
+        <li><b>管理者</b> <span>会員を無効化・有効化し、実行中のシミュレーションを確認して強制終了し、全体の統計を見ます。</span></li>
+      </ul>
+    </div>
+    <div class="lbox">
+      <h3>非機能要件と業務ルール</h3>
+      <ul>
+        <li><b>セキュリティ</b> <span>パスワードはBCryptで暗号化し、URL別の権限とCSRFを確認し、他人のデータにはアクセスできません。</span></li>
+        <li><b>リアルタイム性</b> <span>1秒ごとに状態を更新し、×1 · ×5 · ×10 · ×30倍速で素早く動かせます。</span></li>
+        <li><b>多言語</b> <span>画面、入力検証メッセージ、エラー応答を韓国語と日本語で切り替えます。</span></li>
+        <li><b>信頼性</b> <span>サーバーが止まっても、中断された実行を整理して履歴を保存します。</span></li>
+        <li><b>業務ルール</b> <span>貯水タンクは会員1人につき最大3つ、容量500〜2,000 L、ポンプは最大60 L/minです。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <section id="stack">
   <div class="head">
@@ -346,12 +425,50 @@ section { padding-block: 2.25rem; }
       <div class="sitem"><b>Gradle</b><span>ビルド · 依存関係の管理</span></div>
       <div class="sitem"><b>JUnit 5</b><span>130以上のテスト</span></div>
       <div class="sitem"><b>Lombok</b><span>定型コードの削減</span></div>
+      <div class="sitem"><b>Claude (AI)</b><span>コード作成 · テスト · 文書作成の補助</span></div>
       <div class="sitem"><b>IntelliJ · Git · GitHub</b><span>開発 · バージョン管理 · 紹介ページの公開</span></div>
     </div>
   </div>
   <div class="sdesign">
     <h3>設計方針</h3>
     <div class="tg"><i>MVCパターン (Thymeleaf · Controller · DTO)</i><i>階層構造 (Controller → Service → Mapper)</i><i>Strategyパターン</i><i>計算エンジンをSpringから分離</i><i>メモリ上の状態 + 終了時に一括保存</i><i>所有者チェック (他人のデータは404)</i></div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="head">
+    <p class="eyebrow">構成</p>
+    <h2>階層構造</h2>
+  </div>
+  <div class="pipe">
+    <div class="n">ブラウザ<small>Thymeleaf · JS</small></div><span class="ar">→</span>
+    <div class="n">Security<small>ログイン · 権限</small></div><span class="ar">→</span>
+    <div class="n">Controller<small>画面 · API · 管理者</small></div><span class="ar">→</span>
+    <div class="n">Service<small>ルール · トランザクション</small></div><span class="ar">→</span>
+    <div class="n">Mapper<small>MyBatis</small></div><span class="ar">→</span>
+    <div class="n">MySQL<small>6テーブル</small></div>
+  </div>
+  <div class="cols">
+    <div class="point"><h3>runtime</h3><p>実行中のシミュレーションをメモリ上で管理</p></div>
+    <div class="point"><h3>simulation</h3><p>制御計算。SpringもDBも知らない純粋なJavaなので、サーバーなしでテストできる</p></div>
+  </div>
+  <div class="sdesign">
+    <h3>セキュリティ</h3>
+    <div class="tg"><i>フォームログイン · BCrypt</i><i>URL別の権限 (ADMIN区分)</i><i>CSRFトークン</i><i>他人のデータは404</i><i>SQL #{} バインド</i><i>textContent (XSS対策)</i></div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="head">
+    <p class="eyebrow">設計書</p>
+    <h2>詳細は設計書で</h2>
+    <p class="sub">カードを押すと設計書が開きます。上部の戻るボタンでこの位置に戻れます。</p>
+  </div>
+  <div class="docs">
+    <a class="doc" href="design_ja/01-requirements.html"><span>設計書 01</span><b>要件定義書</b><small>何を作るか: 会員と管理者の機能、目標水位 · 水栓などの業務ルールをまとめています。</small></a>
+    <a class="doc" href="design_ja/02-system.html"><span>設計書 02</span><b>システム設計書</b><small>どう動くか: 階層構成、URL別の権限、処理の流れ、REST API、セキュリティ対策をまとめています。</small></a>
+    <a class="doc" href="design_ja/03-database.html"><span>設計書 03</span><b>データベース設計書</b><small>何を保存するか: 6テーブルのカラム、削除ルール、インデックス、コード値をまとめています。</small></a>
+    <a class="doc" href="design_ja/04-erd.html"><span>設計書 04</span><b>ERD</b><small>テーブルがどうつながるか: 6テーブルの関係を1枚の図で示します。</small></a>
   </div>
 </section>
 
@@ -422,29 +539,6 @@ section { padding-block: 2.25rem; }
     <div class="feat"><b>貯水タンク · 水栓の管理</b><p class="fd">貯水タンクと水栓を登録 · 修正 · 削除でき、自分のデータだけを見られます。他人のデータには404で応答します。</p><div class="tg"><i>MyBatis XML</i><i>@Transactional</i><i>Validation</i><i>所有者チェック</i></div></div>
     <div class="feat"><b>エラー処理</b><p class="fd">入力エラー(400)、未ログイン(401)、存在しないデータ(404)、すでに実行中(409)をJSONで一貫して返します。</p><div class="tg"><i>@RestControllerAdvice</i><i>400 · 401 · 404 · 409</i></div></div>
     <div class="feat"><b>サーバー再起動時の後始末</b><p class="fd">サーバー停止時に残った実行中のシミュレーションを、起動時に中断状態へ変えて整理します。</p><div class="tg"><i>ApplicationRunner</i><i>RUNNING → ABORTED</i></div></div>
-  </div>
-</section>
-
-<section id="arch">
-  <div class="head">
-    <p class="eyebrow">構成</p>
-    <h2>階層構造</h2>
-  </div>
-  <div class="pipe">
-    <div class="n">ブラウザ<small>Thymeleaf · JS</small></div><span class="ar">→</span>
-    <div class="n">Security<small>ログイン · 権限</small></div><span class="ar">→</span>
-    <div class="n">Controller<small>画面 · API · 管理者</small></div><span class="ar">→</span>
-    <div class="n">Service<small>ルール · トランザクション</small></div><span class="ar">→</span>
-    <div class="n">Mapper<small>MyBatis</small></div><span class="ar">→</span>
-    <div class="n">MySQL<small>6テーブル</small></div>
-  </div>
-  <div class="cols">
-    <div class="point"><h3>runtime</h3><p>実行中のシミュレーションをメモリ上で管理</p></div>
-    <div class="point"><h3>simulation</h3><p>制御計算。SpringもDBも知らない純粋なJavaなので、サーバーなしでテストできる</p></div>
-  </div>
-  <div class="sdesign">
-    <h3>セキュリティ</h3>
-    <div class="tg"><i>フォームログイン · BCrypt</i><i>URL別の権限 (ADMIN区分)</i><i>CSRFトークン</i><i>他人のデータは404</i><i>SQL #{} バインド</i><i>textContent (XSS対策)</i></div>
   </div>
 </section>
 
@@ -525,17 +619,32 @@ section { padding-block: 2.25rem; }
   </div>
 </section>
 
-<section id="docs">
+<section id="learn">
   <div class="head">
-    <p class="eyebrow">設計書</p>
-    <h2>詳細は設計書で</h2>
-    <p class="sub">カードを押すと設計書が開きます。上部の戻るボタンでこの位置に戻れます。</p>
+    <p class="eyebrow">学んだこと</p>
+    <h2>学んだことと今後の改善</h2>
   </div>
-  <div class="docs">
-    <a class="doc" href="design_ja/01-requirements.html"><span>設計書 01</span><b>要件定義書</b><small>何を作るか: 会員と管理者の機能、目標水位 · 水栓などの業務ルールをまとめています。</small></a>
-    <a class="doc" href="design_ja/02-system.html"><span>設計書 02</span><b>システム設計書</b><small>どう動くか: 階層構成、URL別の権限、処理の流れ、REST API、セキュリティ対策をまとめています。</small></a>
-    <a class="doc" href="design_ja/03-database.html"><span>設計書 03</span><b>データベース設計書</b><small>何を保存するか: 6テーブルのカラム、削除ルール、インデックス、コード値をまとめています。</small></a>
-    <a class="doc" href="design_ja/04-erd.html"><span>設計書 04</span><b>ERD</b><small>テーブルがどうつながるか: 6テーブルの関係を1枚の図で示します。</small></a>
+  <div class="learn">
+    <div class="lbox wide">
+      <h3>このプロジェクトで学んだこと</h3>
+      <ul>
+        <li><b>JSで画面を構成する方法</b> <span>以前のJava・JSPのプロジェクトでは、サーバーがHTMLを丸ごと作って返していました。今回はリアルタイム画面でHTMLには骨組みだけを置き、fetchでAPIを呼び、JavaScriptが画面を埋めて更新する方法を学びました。</span></li>
+        <li><b>Spring Securityの流れ</b> <span>ログイン要求が来たらDBから会員を探し、BCryptでパスワードを照合して認証情報をセッションに保存します。その後、URL別の権限(/admin/**はADMINのみ)とCSRFトークンを確認し、APIはログインページへ移動せず401で応答するように分けました。</span></li>
+        <li><b>Strategyパターン</b> <span>ON/OFFとPIDを同じ制御インターフェースにまとめ、シミュレーションのコードを変えずに制御方式を切り替えたり追加したりできる構造にしました。</span></li>
+        <li><b>初めてのテスト</b> <span>JUnitで初めてテストを書きました。サーバーやDBなしでロジックだけを検証でき、バグを直す前に失敗するテストを先に作って原因を確認する方法を身につけました。</span></li>
+        <li><b>MVCと階層構造</b> <span>画面はMVC(Thymeleaf · Controller · DTO)、業務ルールはController → Service → Mapperの階層に分けると、各部分の役割がはっきりすること、そして2つが別の概念であることを整理しました。</span></li>
+        <li><b>例外処理とAPI設計</b> <span>Serviceはルール違反を例外として投げ、1か所(@RestControllerAdvice)で400 · 401 · 404 · 409のJSONとして一貫して返すようにしました。REST APIでステータスコードが持つ意味も学びました。</span></li>
+      </ul>
+    </div>
+    <div class="lbox wide">
+      <h3>今後改善したい点</h3>
+      <ul>
+        <li><b>AWSへのデプロイ</b> <span>EC2とRDSに載せて、誰でもアクセスして試せるようにします。</span></li>
+        <li><b>PID値の調整</b> <span>Kp · Ki · Kdを画面から変えて比較できるようにします。</span></li>
+        <li><b>水栓の追加 · 修正 · 履歴の削除</b> <span>水栓を自分で追加・修正し、履歴を削除したり期間で検索したりできるようにします。</span></li>
+        <li><b>セッション切れの処理</b> <span>ログインが切れたときに、画面で自然に案内するよう補います。</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
